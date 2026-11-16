@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // CORS : autorise le frontend (Blade/PWA) sur un autre port
         $middleware->statefulApi();
+
+        // Redirections de navigation web (session)
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Les erreurs d'authentification renvoient du JSON (API)
