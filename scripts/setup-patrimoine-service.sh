@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# ============================================================
+# TogoPatrim — Initialisation du patrimoine-service (Laravel 12)
+# À exécuter une seule fois, depuis Git Bash, à la racine du projet :
+#   bash scripts/setup-patrimoine-service.sh
+# Prérequis : PHP 8.2+, Composer. L'auth-service doit tourner sur :8001.
+# ============================================================
+set -euo pipefail
+
+SERVICE_DIR="$(cd "$(dirname "$0")/../services/patrimoine-service" && pwd)"
+TMP_DIR="$(mktemp -d)/laravel-skeleton"
+
+echo "==> Service : $SERVICE_DIR"
+
+command -v composer >/dev/null 2>&1 || { echo "ERREUR : Composer requis."; exit 1; }
+php -v | grep -q "PHP 8\." || { echo "ERREUR : PHP 8.2+ requis."; exit 1; }
+
+echo "==> Création du projet Laravel 12..."
+composer create-project "laravel/laravel:^12.0" "$TMP_DIR" --prefer-dist --no-interaction
+
+echo "==> Fusion avec les fichiers custom (sans écraser)..."
+cp -rn "$TMP_DIR"/. "$SERVICE_DIR"/
+
+cd "$SERVICE_DIR"
+
+# Dépendances : Sanctum non requis ici, mais simple-qrcode pour les QR codes
+echo "==> Installation de simple-qrcode..."
+composer require simplesoftwareio/simple-qrcode --no-interaction
+
+# Supprimer la migration users par défaut du squelette (inutile ici)
+rm -f database/migrations/0001_01_01_000000_create_users_table.php
+
+# .env local : le squelette Laravel crée toujours un .env (sqlite), on l'écrase
+# avec notre .env.example puis on adapte pour le mode local (hors Docker).
+cp .env.example .env
+sed -i 's/^DB_HOST=db-patrimoine/DB_HOST=127.0.0.1/' .env
+sed -i 's/^DB_PORT=5432/DB_PORT=5434/' .env
+sed -i 's|^AUTH_SERVICE_URL=http://auth-service:8000|AUTH_SERVICE_URL=http://127.0.0.1:8001|' .env
+php artisan key:generate --force
+
+echo "==> Migration et seed de patrimoine_db (db-patrimoine doit tourner)..."
+php artisan migrate:fresh --seed
+
+echo ""
+echo "==> patrimoine-service initialisé !"
+echo "    Lancement : php artisan serve --port=8002"
+echo "    Tests     : php artisan test"

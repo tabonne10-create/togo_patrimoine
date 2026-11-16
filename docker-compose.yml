@@ -1,0 +1,310 @@
+# TogoPatrim — Architecture microservices
+# Chaque microservice Laravel a sa propre base PostgreSQL.
+# Usage : docker compose up -d
+
+version: "3.9"
+
+networks:
+  togopatrim:
+    driver: bridge
+
+volumes:
+  pgdata_auth:
+  pgdata_patrimoine:
+  pgdata_inventaire:
+  pgdata_mouvements:
+  pgdata_documents:
+  pgdata_notifications:
+  pgdata_reporting:
+
+services:
+  # ---------- BASES DE DONNÉES (une par microservice) ----------
+
+  db-auth:
+    image: postgres:16-alpine
+    container_name: togopatrim-db-auth
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_AUTH_DATABASE:-auth_db}
+      POSTGRES_USER: ${DB_AUTH_USERNAME:-auth_user}
+      POSTGRES_PASSWORD: ${DB_AUTH_PASSWORD:-secret}
+    volumes:
+      - pgdata_auth:/var/lib/postgresql/data
+    networks: [togopatrim]
+    ports:
+      - "5433:5432"
+
+  db-patrimoine:
+    image: postgres:16-alpine
+    container_name: togopatrim-db-patrimoine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_PATRIMOINE_DATABASE:-patrimoine_db}
+      POSTGRES_USER: ${DB_PATRIMOINE_USERNAME:-patrimoine_user}
+      POSTGRES_PASSWORD: ${DB_PATRIMOINE_PASSWORD:-secret}
+    volumes:
+      - pgdata_patrimoine:/var/lib/postgresql/data
+    networks: [togopatrim]
+    ports:
+      - "5434:5432"
+
+  db-inventaire:
+    image: postgres:16-alpine
+    container_name: togopatrim-db-inventaire
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_INVENTAIRE_DATABASE:-inventaire_db}
+      POSTGRES_USER: ${DB_INVENTAIRE_USERNAME:-inventaire_user}
+      POSTGRES_PASSWORD: ${DB_INVENTAIRE_PASSWORD:-secret}
+    volumes:
+      - pgdata_inventaire:/var/lib/postgresql/data
+    networks: [togopatrim]
+    ports:
+      - "5435:5432"
+
+  db-mouvements:
+    image: postgres:16-alpine
+    container_name: togopatrim-db-mouvements
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_MOUVEMENTS_DATABASE:-mouvements_db}
+      POSTGRES_USER: ${DB_MOUVEMENTS_USERNAME:-mouvements_user}
+      POSTGRES_PASSWORD: ${DB_MOUVEMENTS_PASSWORD:-secret}
+    volumes:
+      - pgdata_mouvements:/var/lib/postgresql/data
+    networks: [togopatrim]
+    ports:
+      - "5436:5432"
+
+  db-documents:
+    image: postgres:16-alpine
+    container_name: togopatrim-db-documents
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DOCUMENTS_DATABASE:-documents_db}
+      POSTGRES_USER: ${DB_DOCUMENTS_USERNAME:-documents_user}
+      POSTGRES_PASSWORD: ${DB_DOCUMENTS_PASSWORD:-secret}
+    volumes:
+      - pgdata_documents:/var/lib/postgresql/data
+    networks: [togopatrim]
+    ports:
+      - "5437:5432"
+
+  # db-notifications et db-reporting désactivés : services notifications/reporting
+  # pas encore développés (pas de code sur disque). Décommenter quand prêts.
+  #
+  # db-notifications:
+  #   image: postgres:16-alpine
+  #   container_name: togopatrim-db-notifications
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: ${DB_NOTIFICATIONS_DATABASE:-notifications_db}
+  #     POSTGRES_USER: ${DB_NOTIFICATIONS_USERNAME:-notifications_user}
+  #     POSTGRES_PASSWORD: ${DB_NOTIFICATIONS_PASSWORD:-secret}
+  #   volumes:
+  #     - pgdata_notifications:/var/lib/postgresql/data
+  #   networks: [togopatrim]
+  #   ports:
+  #     - "5438:5432"
+  #
+  # db-reporting:
+  #   image: postgres:16-alpine
+  #   container_name: togopatrim-db-reporting
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: ${DB_REPORTING_DATABASE:-reporting_db}
+  #     POSTGRES_USER: ${DB_REPORTING_USERNAME:-reporting_user}
+  #     POSTGRES_PASSWORD: ${DB_REPORTING_PASSWORD:-secret}
+  #   volumes:
+  #     - pgdata_reporting:/var/lib/postgresql/data
+  #   networks: [togopatrim]
+  #   ports:
+  #     - "5439:5432"
+
+  # ---------- MICROSERVICES LARAVEL ----------
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+    container_name: togopatrim-auth
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_NAME: TogoPatrim Auth
+      DB_CONNECTION: pgsql
+      DB_HOST: db-auth
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_AUTH_DATABASE:-auth_db}
+      DB_USERNAME: ${DB_AUTH_USERNAME:-auth_user}
+      DB_PASSWORD: ${DB_AUTH_PASSWORD:-secret}
+    depends_on: [db-auth]
+    networks: [togopatrim]
+    ports:
+      - "8001:8000"
+
+  patrimoine-service:
+    build:
+      context: ./services/patrimoine-service
+      dockerfile: Dockerfile
+    container_name: togopatrim-patrimoine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_NAME: TogoPatrim Patrimoine
+      DB_CONNECTION: pgsql
+      DB_HOST: db-patrimoine
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_PATRIMOINE_DATABASE:-patrimoine_db}
+      DB_USERNAME: ${DB_PATRIMOINE_USERNAME:-patrimoine_user}
+      DB_PASSWORD: ${DB_PATRIMOINE_PASSWORD:-secret}
+      AUTH_SERVICE_URL: http://auth-service:8000
+    depends_on: [db-patrimoine, auth-service]
+    networks: [togopatrim]
+    ports:
+      - "8002:8000"
+
+  inventaire-service:
+    build:
+      context: ./services/inventaire-service
+      dockerfile: Dockerfile
+    container_name: togopatrim-inventaire
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_NAME: TogoPatrim Inventaire
+      DB_CONNECTION: pgsql
+      DB_HOST: db-inventaire
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_INVENTAIRE_DATABASE:-inventaire_db}
+      DB_USERNAME: ${DB_INVENTAIRE_USERNAME:-inventaire_user}
+      DB_PASSWORD: ${DB_INVENTAIRE_PASSWORD:-secret}
+      AUTH_SERVICE_URL: http://auth-service:8000
+      PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
+    depends_on: [db-inventaire, auth-service, patrimoine-service]
+    networks: [togopatrim]
+    ports:
+      - "8003:8000"
+
+  mouvements-service:
+    build:
+      context: ./services/mouvements-service
+      dockerfile: Dockerfile
+    container_name: togopatrim-mouvements
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_NAME: TogoPatrim Mouvements
+      DB_CONNECTION: pgsql
+      DB_HOST: db-mouvements
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_MOUVEMENTS_DATABASE:-mouvements_db}
+      DB_USERNAME: ${DB_MOUVEMENTS_USERNAME:-mouvements_user}
+      DB_PASSWORD: ${DB_MOUVEMENTS_PASSWORD:-secret}
+      AUTH_SERVICE_URL: http://auth-service:8000
+      PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
+    depends_on: [db-mouvements, auth-service, patrimoine-service]
+    networks: [togopatrim]
+    ports:
+      - "8004:8000"
+
+  documents-service:
+    build:
+      context: ./services/documents-service
+      dockerfile: Dockerfile
+    container_name: togopatrim-documents
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_NAME: TogoPatrim Documents
+      DB_CONNECTION: pgsql
+      DB_HOST: db-documents
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DOCUMENTS_DATABASE:-documents_db}
+      DB_USERNAME: ${DB_DOCUMENTS_USERNAME:-documents_user}
+      DB_PASSWORD: ${DB_DOCUMENTS_PASSWORD:-secret}
+      AUTH_SERVICE_URL: http://auth-service:8000
+      PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
+    depends_on: [db-documents, auth-service, patrimoine-service]
+    networks: [togopatrim]
+    ports:
+      - "8005:8000"
+
+  # notifications-service désactivé : service pas encore développé.
+  # depends_on corrigé : ne référence plus db-notifications.
+  #
+  # notifications-service:
+  #   build:
+  #     context: ./services/notifications-service
+  #     dockerfile: Dockerfile
+  #   container_name: togopatrim-notifications
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   environment:
+  #     APP_NAME: TogoPatrim Notifications
+  #     DB_CONNECTION: pgsql
+  #     DB_HOST: db-notifications
+  #     DB_PORT: 5432
+  #     DB_DATABASE: ${DB_NOTIFICATIONS_DATABASE:-notifications_db}
+  #     DB_USERNAME: ${DB_NOTIFICATIONS_USERNAME:-notifications_user}
+  #     DB_PASSWORD: ${DB_NOTIFICATIONS_PASSWORD:-secret}
+  #     AUTH_SERVICE_URL: http://auth-service:8000
+  #   depends_on: [db-notifications, auth-service]
+  #   networks: [togopatrim]
+  #   ports:
+  #     - "8006:8000"
+
+  # reporting-service désactivé : service pas encore développé.
+  # depends_on corrigé : ne référence plus db-reporting ni les services absents.
+  #
+  # reporting-service:
+  #   build:
+  #     context: ./services/reporting-service
+  #     dockerfile: Dockerfile
+  #   container_name: togopatrim-reporting
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   environment:
+  #     APP_NAME: TogoPatrim Reporting
+  #     DB_CONNECTION: pgsql
+  #     DB_HOST: db-reporting
+  #     DB_PORT: 5432
+  #     DB_DATABASE: ${DB_REPORTING_DATABASE:-reporting_db}
+  #     DB_USERNAME: ${DB_REPORTING_USERNAME:-reporting_user}
+  #     DB_PASSWORD: ${DB_REPORTING_PASSWORD:-secret}
+  #     AUTH_SERVICE_URL: http://auth-service:8000
+  #     PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
+  #     INVENTAIRE_SERVICE_URL: http://inventaire-service:8000
+  #     MOUVEMENTS_SERVICE_URL: http://mouvements-service:8000
+  #   depends_on:
+  #     - db-reporting
+  #     - auth-service
+  #     - patrimoine-service
+  #     - inventaire-service
+  #     - mouvements-service
+  #   networks: [togopatrim]
+  #   ports:
+  #     - "8007:8000"
+
+  # ---------- PASSERELLE (reverse proxy) ----------
+  # nginx désactivé : infra/nginx/nginx.conf absent du dépôt.
+  # Les services sont accessibles directement sur leurs ports hôtes
+  # (8001-8005). À réactiver quand la config nginx existera.
+  #
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: togopatrim-nginx
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #   depends_on:
+  #     - auth-service
+  #     - patrimoine-service
+  #     - inventaire-service
+  #     - mouvements-service
+  #     - documents-service
+  #     - notifications-service
+  #     - reporting-service
+  #   networks: [togopatrim]
+  #   ports:
+  #     - "80:80"

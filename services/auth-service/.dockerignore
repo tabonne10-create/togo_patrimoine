@@ -1,0 +1,14 @@
+vendor/
+node_modules/
+.env
+.env.backup
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+.git/
+.gitignore
+.phpunit.result.cache
+tests/
+*.md
+!README.md
