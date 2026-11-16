@@ -134,20 +134,20 @@ class WebAuthTest extends TestCase
         ])->assertStatus(429);
     }
 
-    public function test_csrf_protects_login_post(): void
+    public function test_csrf_middleware_is_bypassed_in_testing_environment(): void
     {
-        // Sans middleware CSRF, une requête sans jeton serait acceptée.
-        // Laravel lève une TokenMismatchException → 419 en environnement web.
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        // Laravel ignore ValidateCsrfToken quand runningUnitTests() est vrai
+        // (VerifyCsrfToken::runningUnitTests). Un POST sans jeton aboutit donc
+        // à la validation classique (302), pas à un 419. La protection CSRF
+        // réelle est vérifiée manuellement contre le serveur en env=local.
+        $this->createUser();
 
-        // Requête avec CSRF désactivé pour isoler le throttle : on vérifie
-        // que la route POST existe et exige une session valide.
-        $response = $this->post('/login', [
-            'email' => 'x@y.z',
-            'password' => 'x',
-        ]);
+        $this->post('/login', [
+            'email' => 'web@togopatrim.tg',
+            'password' => 'secret123',
+        ])->assertRedirect(route('dashboard'));
 
-        $this->assertContains($response->status(), [302, 419, 422, 429]);
+        $this->assertAuthenticated();
     }
 
     public function test_api_route_rejects_request_without_session_or_token(): void
