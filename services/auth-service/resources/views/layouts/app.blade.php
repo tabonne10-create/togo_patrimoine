@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('titre', 'TogoPatrim') — Espace de gestion</title>
+    <style>
+        :root {
+            --vert: #006A4E;
+            --vert-sombre: #073B32;
+            --jaune: #F4C542;
+            --fond: #F8FAFC;
+            --texte: #172B26;
+            --gris: #5B6B66;
+            --bordure: #E2E8F0;
+            --carte: #FFFFFF;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--fond);
+            color: var(--texte);
+            min-height: 100vh;
+        }
+        a { color: inherit; }
+        .layout { display: flex; min-height: 100vh; }
+
+        /* ---------- Barre latérale ---------- */
+        .sidebar {
+            width: 240px;
+            background: var(--vert-sombre);
+            color: #DCEBE5;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .sidebar .marque {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: 1.1rem 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            text-decoration: none;
+        }
+        .sidebar .marque img { height: 40px; width: auto; }
+        .sidebar .marque strong { color: #fff; font-size: 1rem; display: block; line-height: 1.1; }
+        .sidebar .marque span { font-size: .68rem; color: #9DBFB4; letter-spacing: .4px; }
+        nav.menu { flex: 1; padding: .8rem .7rem; display: flex; flex-direction: column; gap: .2rem; }
+        nav.menu .groupe {
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7FA396;
+            padding: .9rem .7rem .3rem;
+        }
+        nav.menu a.item, nav.menu span.item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            padding: .6rem .8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: .9rem;
+            color: #DCEBE5;
+        }
+        nav.menu a.item:hover, nav.menu a.item.actif { background: rgba(255,255,255,.09); color: #fff; }
+        nav.menu a.item.actif { box-shadow: inset 3px 0 0 var(--jaune); }
+        nav.menu span.item.desactive { opacity: .45; cursor: default; }
+        nav.menu .bientot {
+            font-size: .62rem;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 999px;
+            padding: .1rem .5rem;
+            color: #B9CCC4;
+        }
+        .sidebar .pied {
+            padding: .9rem 1.2rem;
+            border-top: 1px solid rgba(255,255,255,.1);
+            font-size: .68rem;
+            color: #8FA99F;
+        }
+
+        /* ---------- Zone principale ---------- */
+        .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .topbar {
+            background: var(--carte);
+            border-bottom: 1px solid var(--bordure);
+            padding: .7rem 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        .topbar .fil-ariane { font-size: .85rem; color: var(--gris); }
+        .topbar .fil-ariane strong { color: var(--texte); font-weight: 600; }
+        .topbar .spacer { flex: 1; }
+        .utilisateur {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            font-size: .85rem;
+        }
+        .utilisateur .avatar {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--vert);
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .8rem;
+        }
+        .utilisateur .nom { font-weight: 600; }
+        .utilisateur .role { font-size: .72rem; color: var(--gris); }
+        .btn-logout {
+            background: transparent;
+            color: var(--vert);
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            padding: .4rem .9rem;
+            font-size: .8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-logout:hover { border-color: var(--vert); background: #EAF4F0; }
+        .contenu { padding: 1.6rem; flex: 1; }
+        .page-titre { margin-bottom: 1.3rem; }
+        .page-titre h1 { font-size: 1.45rem; color: var(--vert-sombre); }
+        .page-titre p { font-size: .88rem; color: var(--gris); margin-top: .2rem; }
+
+        .carte {
+            background: var(--carte);
+            border: 1px solid var(--bordure);
+            border-radius: 12px;
+            padding: 1.2rem 1.4rem;
+            box-shadow: 0 2px 10px rgba(7,59,50,.05);
+            margin-bottom: 1.2rem;
+        }
+        .carte h3 { color: var(--vert-sombre); font-size: .95rem; margin-bottom: .8rem; }
+        .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.4rem; }
+        .carte .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--gris); }
+        .carte .valeur { font-size: 1.3rem; font-weight: 700; color: var(--vert); margin-top: .3rem; }
+        .carte .valeur.petit { font-size: .95rem; font-weight: 600; }
+        .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .chip {
+            background: #EAF4F0;
+            color: var(--vert-sombre);
+            border: 1px solid #CBE3DA;
+            border-radius: 999px;
+            padding: .3rem .85rem;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+        .chip.perm { background: #FDF6E3; border-color: #EAD9A8; color: #7A5B00; }
+        .chip.off { background: #F1F5F4; border-color: var(--bordure); color: var(--gris); font-weight: 500; }
+        .vide { color: var(--gris); font-size: .85rem; }
+        .alerte {
+            border-radius: 10px;
+            padding: .9rem 1.1rem;
+            font-size: .88rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid;
+        }
+        .alerte.info { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+        .alerte.erreur { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+        .alerte.attente { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+
+        /* Tableaux */
+        table.liste {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .88rem;
+            background: var(--carte);
+        }
+        table.liste th {
+            text-align: left;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            color: var(--gris);
+            border-bottom: 2px solid var(--bordure);
+            padding: .7rem .9rem;
+        }
+        table.liste td { padding: .7rem .9rem; border-bottom: 1px solid var(--bordure); vertical-align: top; }
+        table.liste tbody tr:hover { background: #F6FAF8; }
+        table.liste a.fiche { color: var(--vert); font-weight: 600; text-decoration: none; }
+        table.liste a.fiche:hover { text-decoration: underline; }
+        .badge {
+            display: inline-block;
+            font-size: .72rem;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: .15rem .6rem;
+            border: 1px solid var(--bordure);
+            background: #F8FAFC;
+            color: var(--texte);
+            white-space: nowrap;
+        }
+        .badge.ok { background: #EAF4F0; border-color: #CBE3DA; color: var(--vert-sombre); }
+        .badge.warn { background: #FDF6E3; border-color: #EAD9A8; color: #7A5B00; }
+        .badge.bad { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+
+        .recherche { display: flex; gap: .6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .recherche input[type="search"] {
+            flex: 1;
+            min-width: 220px;
+            padding: .6rem .9rem;
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            font-size: .9rem;
+            font-family: inherit;
+            background: #fff;
+        }
+        .recherche input[type="search"]:focus { outline: 2px solid var(--vert); outline-offset: -1px; border-color: var(--vert); }
+        .recherche button {
+            background: var(--vert);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: .6rem 1.2rem;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .recherche button:hover { background: var(--vert-sombre); }
+
+        .pagination { display: flex; gap: .4rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+        .pagination a, .pagination span {
+            display: inline-block;
+            padding: .35rem .75rem;
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            font-size: .85rem;
+            text-decoration: none;
+            color: var(--texte);
+            background: #fff;
+        }
+        .pagination a:hover { border-color: var(--vert); color: var(--vert); }
+        .pagination span.actif { background: var(--vert); border-color: var(--vert); color: #fff; font-weight: 600; }
+        .pagination span.desactive { color: var(--gris); background: #F1F5F4; }
+        .pagination .info { font-size: .82rem; color: var(--gris); margin-left: .5rem; }
+
+        .grille-fiche { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .champ .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .7px; color: var(--gris); margin-bottom: .2rem; }
+        .champ .v { font-size: .95rem; font-weight: 600; }
+        .historique { list-style: none; }
+        .historique li {
+            padding: .7rem 0;
+            border-bottom: 1px solid var(--bordure);
+            font-size: .88rem;
+        }
+        .historique li:last-child { border-bottom: none; }
+        .historique .quand { color: var(--gris); font-size: .78rem; }
+        .retour { display: inline-block; margin-bottom: 1rem; color: var(--vert); text-decoration: none; font-size: .88rem; font-weight: 600; }
+        .retour:hover { text-decoration: underline; }
+
+        @media (max-width: 860px) {
+            .layout { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: static; }
+            .sidebar nav.menu { flex-direction: row; flex-wrap: wrap; padding: .6rem; }
+            .sidebar nav.menu .groupe { width: 100%; padding: .4rem .5rem .1rem; }
+            .sidebar .pied { display: none; }
+            .contenu { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+@php($u = auth()->user())
+@php($u = $u ? $u->loadMissing('roles') : null)
+<div class="layout">
+    <aside class="sidebar">
+        <a class="marque" href="/">
+            <img src="/assets/symbols/armoiries-togo.svg" alt="Armoiries de la République togolaise">
+            <span>
+                <strong>TogoPatrim</strong>
+                <span>Gestion du patrimoine</span>
+            </span>
+        </a>
+        <nav class="menu" aria-label="Menu principal">
+            <div class="groupe">Pilotage</div>
+            <a class="item @if(request()->routeIs('dashboard')) actif @endif" href="/dashboard">Tableau de bord</a>
+            <a class="item @if(request()->routeIs('patrimoine.*')) actif @endif" href="/patrimoine">Patrimoine</a>
+            <div class="groupe">Modules</div>
+            <span class="item desactive">Mouvements <span class="bientot">bientôt</span></span>
+            <span class="item desactive">Inventaires <span class="bientot">bientôt</span></span>
+            <span class="item desactive">Documents <span class="bientot">bientôt</span></span>
+        </nav>
+        <div class="pied">Projet académique — Démonstration</div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="fil-ariane">@yield('fil-ariane', 'Espace de gestion')</div>
+            <div class="spacer"></div>
+            @if($u)
+            <div class="utilisateur">
+                <div class="avatar">{{ strtoupper(mb_substr($u->first_name ?? 'U', 0, 1)) }}</div>
+                <div>
+                    <div class="nom">{{ trim(($u->first_name ?? '').' '.($u->last_name ?? '')) }}</div>
+                    <div class="role">{{ $u->roles->pluck('label')->filter()->implode(', ') ?: 'Utilisateur' }}</div>
+                </div>
+            </div>
+            <form method="POST" action="/logout" style="margin:0">
+                @csrf
+                <button type="submit" class="btn-logout">Déconnexion</button>
+            </form>
+            @endif
+        </header>
+        <main class="contenu">
+            <div class="page-titre">
+                <h1>@yield('titre-page', 'Tableau de bord')</h1>
+                <p>@yield('sous-titre', '')</p>
+            </div>
+            @yield('content')
+        </main>
+    </div>
+</div>
+</body>
+</html>

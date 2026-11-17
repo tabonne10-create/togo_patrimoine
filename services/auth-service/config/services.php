@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    /*
+    | Service métier patrimoine (appels serveur-à-serveur).
+    | L'URL ne doit jamais être exposée côté navigateur.
+    */
+    'patrimoine' => [
+        'url' => env('PATRIMOINE_SERVICE_URL', 'http://localhost:8002'),
+        'timeout' => env('PATRIMOINE_TIMEOUT', 5),
+        // Durée de vie explicite du token de session (minutes)
+        'token_ttl' => env('PATRIMOINE_TOKEN_TTL', 480),
+    ],
+
 ];

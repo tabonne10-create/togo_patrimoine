@@ -1,0 +1,104 @@
+@extends('layouts.app')
+
+@section('titre', 'Fiche bien')
+@section('fil-ariane', 'Patrimoine / Fiche bien')
+@section('titre-page', $asset['reference'] ?? 'Fiche bien')
+@section('sous-titre', $asset['name'] ?? '')
+
+@section('content')
+
+<a class="retour" href="/patrimoine">← Retour à la liste des biens</a>
+
+@if(!$result['ok'] || !$asset)
+    <div class="alerte erreur">
+        @if(($result['status'] ?? 0) === 404)
+            Ce bien est introuvable ou a été retiré du registre.
+        @else
+            {{ $result['message'] !== '' ? $result['message'] : 'Impossible de charger la fiche.' }}
+            Si le problème persiste, le service patrimoine est peut-être injoignable.
+        @endif
+    </div>
+@else
+
+<div class="carte">
+    <h3>Identification</h3>
+    <div class="grille-fiche">
+        <div class="champ"><div class="k">Référence</div><div class="v">{{ $asset['reference'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Désignation</div><div class="v">{{ $asset['name'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Type</div><div class="v">{{ $asset['type'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Catégorie</div><div class="v">{{ $asset['category']['name'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">N° de série</div><div class="v">{{ $asset['serial_number'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">QR code</div><div class="v" style="font-size:.8rem;font-weight:500">{{ $asset['qr_code'] ?? '—' }}</div></div>
+    </div>
+</div>
+
+<div class="carte">
+    <h3>État et cycle de vie</h3>
+    <div class="grille-fiche">
+        <div class="champ"><div class="k">Statut</div><div class="v"><span class="badge">{{ $asset['status'] ?? '—' }}</span></div></div>
+        <div class="champ"><div class="k">État</div><div class="v"><span class="badge {{ ($asset['condition'] ?? '') === 'bon' ? 'ok' : (($asset['condition'] ?? '') === 'hors_service' ? 'bad' : 'warn') }}">{{ $asset['condition'] ?? '—' }}</span></div></div>
+        <div class="champ"><div class="k">Date d'acquisition</div><div class="v">{{ isset($asset['acquisition_date']) ? \Illuminate\Support\Carbon::parse($asset['acquisition_date'])->format('d/m/Y') : '—' }}</div></div>
+        <div class="champ"><div class="k">Valeur d'acquisition</div><div class="v">{{ isset($asset['acquisition_value']) ? number_format((float) $asset['acquisition_value'], 0, ',', ' ').' FCFA' : '—' }}</div></div>
+        <div class="champ"><div class="k">Dernier inventaire</div><div class="v">{{ !empty($asset['last_inventory_at']) ? \Illuminate\Support\Carbon::parse($asset['last_inventory_at'])->format('d/m/Y') : 'Jamais' }}</div></div>
+    </div>
+</div>
+
+<div class="carte">
+    <h3>Localisation et affectation</h3>
+    <div class="grille-fiche">
+        <div class="champ"><div class="k">Localisation</div><div class="v">{{ $asset['location']['name'] ?? 'Non localisé' }}</div></div>
+        <div class="champ"><div class="k">Région</div><div class="v">{{ $asset['location']['region'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Service affecté</div><div class="v">{{ $asset['assigned_service'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Responsable</div><div class="v">{{ $asset['responsible_name'] ?? '—' }}</div></div>
+        <div class="champ"><div class="k">Position GPS</div><div class="v" style="font-size:.8rem;font-weight:500">
+            @if(isset($asset['latitude']) && isset($asset['longitude']))
+                {{ $asset['latitude'] }}, {{ $asset['longitude'] }}
+            @else
+                —
+            @endif
+        </div></div>
+    </div>
+</div>
+
+<div class="carte">
+    <h3>Historique récent</h3>
+    @php($history = $asset['history'] ?? [])
+    @if(count($history))
+        <ul class="historique">
+            @php($labels = ['creation'=>'Création','modification'=>'Modification','affectation'=>'Affectation','transfert'=>'Transfert','etat'=>'État','localisation'=>'Localisation','inventaire'=>'Inventaire','document'=>'Document','alerte'=>'Alerte'])
+            @foreach(array_slice($history, 0, 10) as $h)
+                <li>
+                    <strong>{{ $labels[$h['event_type'] ?? ''] ?? ($h['event_type'] ?? 'Événement') }}</strong>
+                    @if(!empty($h['description'])) — {{ $h['description'] }}@endif
+                    <div class="quand">
+                        {{ !empty($h['created_at']) ? \Illuminate\Support\Carbon::parse($h['created_at'])->format('d/m/Y H:i') : '' }}
+                        @if(!empty($h['performed_by_name'])) · {{ $h['performed_by_name'] }}@endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="vide">Aucun événement enregistré pour ce bien.</p>
+    @endif
+</div>
+
+<div class="carte">
+    <h3>Documents associés</h3>
+    @php($docs = $asset['documents'] ?? [])
+    @if(count($docs))
+        <ul class="historique">
+            @foreach($docs as $d)
+                <li>
+                    <strong>{{ $d['original_name'] ?? $d['name'] ?? 'Document' }}</strong>
+                    @if(!empty($d['type'])) — {{ $d['type'] }}@endif
+                    <div class="quand">{{ !empty($d['created_at']) ? \Illuminate\Support\Carbon::parse($d['created_at'])->format('d/m/Y') : '' }}</div>
+                </li>
+            @endforeach
+        </ul>
+    @else
+        <p class="vide">Aucun document associé.</p>
+    @endif
+</div>
+
+@endif
+@endsection

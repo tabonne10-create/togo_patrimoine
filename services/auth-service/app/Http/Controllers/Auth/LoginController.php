@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
+use App\Services\SessionTokenService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,8 +63,12 @@ class LoginController extends Controller
      * Déconnexion web : invalide la session courante et régénère le jeton CSRF.
      * Ne touche pas aux tokens Sanctum (API) de l'utilisateur.
      */
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request, SessionTokenService $tokens): RedirectResponse
     {
+        // Révoque uniquement le token Sanctum de cette session web
+        // (les tokens API de l'utilisateur ne sont pas touchés).
+        $tokens->revoke($request);
+
         Auth::logout();
 
         $request->session()->invalidate();
