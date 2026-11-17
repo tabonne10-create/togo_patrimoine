@@ -12,6 +12,8 @@ return [
         // URL de l'auth-service TogoPatrim (vérification des tokens Sanctum)
         'url' => env('AUTH_SERVICE_URL', 'http://localhost:8001'),
         'timeout' => env('AUTH_SERVICE_TIMEOUT', 5),
+        // Durée de vie du cache de validation des tokens (secondes)
+        'cache_ttl' => env('AUTH_CACHE_TTL', 60),
     ],
 
     'mailgun' => [

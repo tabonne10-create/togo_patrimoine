@@ -30,8 +30,9 @@ class VerifyServiceToken
         }
 
         $cacheKey = 'auth_user:'.hash('sha256', $token);
+        $ttl = (int) config('services.auth.cache_ttl', 60);
 
-        $userData = Cache::remember($cacheKey, 60, function () use ($token, $request) {
+        $userData = Cache::remember($cacheKey, $ttl, function () use ($token, $request) {
             try {
                 $response = Http::withToken($token)
                     ->acceptJson()
@@ -49,9 +50,9 @@ class VerifyServiceToken
             return null;
         });
 
-        if (! $userData) {
+        if (! $userData || ($userData['is_active'] ?? true) === false) {
             return response()->json([
-                'message' => 'Token invalide ou service d\'authentification injoignable.',
+                'message' => 'Token invalide ou compte désactivé.',
             ], 401);
         }
 
