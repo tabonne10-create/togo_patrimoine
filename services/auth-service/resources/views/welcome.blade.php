@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TogoPatrim — Le patrimoine public, visible, suivi et protégé.</title>
-    <meta name="description" content="TogoPatrim : gestion du patrimoine public togolais — inventaire, consultation des biens et suivi des opérations.">
+    <meta name="description" content="TogoPatrim : plateforme de gouvernance, d'inventaire et de suivi du patrimoine public togolais.">
     <style>
         :root {
             --vert: #006A4E;
             --vert-sombre: #073B32;
             --jaune: #F4C542;
+            --rouge: #CE1126;
             --fond: #F8FAFC;
             --texte: #172B26;
             --gris: #5B6B66;
@@ -25,9 +26,9 @@
             line-height: 1.6;
         }
         a { color: inherit; }
-        .bandeau {
+        .bandeau-nationale {
             height: 5px;
-            background: linear-gradient(90deg, var(--vert) 0%, var(--vert) 34%, var(--jaune) 34%, var(--jaune) 67%, #CE1126 67%, #CE1126 100%);
+            background: linear-gradient(90deg, var(--vert) 0%, var(--vert) 34%, var(--jaune) 34%, var(--jaune) 67%, var(--rouge) 67%, var(--rouge) 100%);
         }
 
         /* ---------- En-tête ---------- */
@@ -62,7 +63,7 @@
             margin-left: auto;
             display: flex;
             align-items: center;
-            gap: 1.4rem;
+            gap: 1.3rem;
             flex-wrap: wrap;
         }
         nav.principal a.lien {
@@ -92,9 +93,9 @@
             border: 1.5px solid var(--vert);
         }
         .btn-secondaire:hover, .btn-secondaire:focus-visible { background: #EAF4F0; color: var(--vert-sombre); }
-        @media (max-width: 760px) {
+        @media (max-width: 900px) {
             .armoiries { height: 44px; }
-            nav.principal { margin-left: 0; width: 100%; gap: .9rem; padding-bottom: .4rem; }
+            nav.principal { margin-left: 0; width: 100%; gap: .8rem; padding-bottom: .4rem; }
             .btn { padding: .55rem 1rem; }
         }
 
@@ -115,12 +116,12 @@
             line-height: 1.2;
             margin-bottom: 1rem;
         }
-        .intro-section { max-width: 640px; color: var(--gris); }
+        .intro-section { max-width: 660px; color: var(--gris); }
 
         /* ---------- Héros ---------- */
         .hero {
             background:
-                radial-gradient(1200px 400px at 85% -10%, #E4F0EB 0%, transparent 60%),
+                radial-gradient(1200px 420px at 85% -10%, #E4F0EB 0%, transparent 60%),
                 var(--fond);
             padding: 4.5rem 1.25rem 4rem;
         }
@@ -131,12 +132,12 @@
             align-items: center;
         }
         .hero h2 {
-            font-size: clamp(1.9rem, 4.2vw, 2.9rem);
-            line-height: 1.15;
+            font-size: clamp(1.8rem, 4vw, 2.7rem);
+            line-height: 1.18;
             color: var(--vert-sombre);
             margin-bottom: 1.1rem;
         }
-        .hero .description { color: var(--gris); max-width: 540px; margin-bottom: 1.8rem; font-size: 1.02rem; }
+        .hero .description { color: var(--gris); max-width: 560px; margin-bottom: 1.8rem; font-size: 1.02rem; }
         .hero-actions { display: flex; gap: .9rem; flex-wrap: wrap; }
         .hero-carte {
             background: var(--carte);
@@ -183,45 +184,41 @@
             .hero-carte svg.togo { height: 240px; }
         }
 
-        /* ---------- Fonctionnalités ---------- */
-        .fonctionnalites { background: var(--carte); }
-        .grille-fonctionnalites {
+        /* ---------- Domaines ---------- */
+        .domaines { background: var(--carte); }
+        .grille-domaines {
             margin-top: 2.4rem;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.4rem;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
         }
-        .bloc-fonctionnalite {
+        .domaine {
             border: 1px solid var(--bordure);
             border-radius: 12px;
-            padding: 1.5rem;
+            padding: 1.3rem 1.4rem;
             background: var(--fond);
         }
-        .bloc-fonctionnalite .numero {
+        .domaine h3 { font-size: 1rem; color: var(--vert-sombre); margin-bottom: .4rem; display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+        .domaine p { font-size: .87rem; color: var(--gris); }
+        .statut {
             display: inline-block;
-            font-size: .72rem;
+            font-size: .66rem;
             font-weight: 700;
-            color: var(--vert);
-            letter-spacing: 1px;
-            margin-bottom: .7rem;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            border-radius: 999px;
+            padding: .2rem .6rem;
+            white-space: nowrap;
+            border: 1px solid;
         }
-        .bloc-fonctionnalite h3 { font-size: 1.05rem; color: var(--vert-sombre); margin-bottom: .5rem; }
-        .bloc-fonctionnalite p { font-size: .9rem; color: var(--gris); }
-        .note-disponibilite {
-            margin-top: 1.8rem;
-            font-size: .85rem;
-            color: var(--gris);
-            border-left: 3px solid var(--jaune);
-            padding: .6rem .9rem;
-            background: #FDF8E7;
-            border-radius: 0 8px 8px 0;
-            max-width: 720px;
-        }
+        .statut.dispo { background: #EAF4F0; border-color: #CBE3DA; color: var(--vert-sombre); }
+        .statut.prep { background: #FDF6E3; border-color: #EAD9A8; color: #7A5B00; }
+        .statut.non { background: #F1F5F4; border-color: var(--bordure); color: var(--gris); }
 
         /* ---------- Territoire ---------- */
         .territoire .conteneur {
             display: grid;
-            grid-template-columns: .8fr 1.2fr;
+            grid-template-columns: .75fr 1.25fr;
             gap: 3rem;
             align-items: center;
         }
@@ -235,20 +232,25 @@
             min-height: 280px;
         }
         .territoire .visuel svg.togo { height: 250px; width: auto; color: #DCEBE5; }
-        .territoire ul.points { list-style: none; margin-top: 1.2rem; }
-        .territoire ul.points li {
-            padding: .55rem 0 .55rem 1.6rem;
-            position: relative;
-            border-bottom: 1px solid var(--bordure);
-            font-size: .95rem;
+        .regions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: .8rem;
+            margin-top: 1.4rem;
         }
-        .territoire ul.points li::before {
-            content: '';
-            position: absolute;
-            left: 0; top: .95rem;
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: var(--jaune);
+        .region {
+            border: 1px solid var(--bordure);
+            border-radius: 10px;
+            padding: .8rem 1rem;
+            background: var(--carte);
+        }
+        .region strong { display: block; color: var(--vert-sombre); font-size: .95rem; }
+        .region span { font-size: .78rem; color: var(--gris); }
+        .note-limite {
+            margin-top: 1rem;
+            font-size: .8rem;
+            color: var(--gris);
+            font-style: italic;
         }
         @media (max-width: 900px) {
             .territoire .conteneur { grid-template-columns: 1fr; }
@@ -282,6 +284,25 @@
         }
         .etape h3 { font-size: 1rem; margin-bottom: .4rem; color: #fff; }
         .etape p { font-size: .88rem; color: #B9CCC4; }
+
+        /* ---------- Sécurité ---------- */
+        .securite .conteneur { max-width: 900px; }
+        .securite ul { list-style: none; margin-top: 1.4rem; }
+        .securite li {
+            padding: .7rem 0 .7rem 1.7rem;
+            position: relative;
+            border-bottom: 1px solid var(--bordure);
+            font-size: .95rem;
+        }
+        .securite li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 1rem;
+            width: 9px; height: 9px;
+            border-radius: 50%;
+            background: var(--vert);
+        }
+        .securite li strong { color: var(--vert-sombre); }
 
         /* ---------- À propos ---------- */
         .apropos .conteneur { max-width: 760px; }
@@ -327,7 +348,7 @@
     </style>
 </head>
 <body>
-    <div class="bandeau" role="presentation"></div>
+    <div class="bandeau-nationale" role="presentation"></div>
 
     <header class="site">
         <div class="header-inner">
@@ -335,15 +356,17 @@
                 <img class="armoiries" src="/assets/symbols/armoiries-togo.svg" alt="Armoiries de la République togolaise">
                 <span class="brand-texte">
                     <h1>TogoPatrim</h1>
-                    <p>Patrimoine public togolais</p>
+                    <p>Le patrimoine public, visible, suivi et protégé</p>
                 </span>
             </a>
             <img class="drapeau" src="/assets/symbols/drapeau-togo.svg" alt="Drapeau de la République togolaise" width="54" height="33">
             <nav class="principal" aria-label="Navigation principale">
                 <a class="lien" href="#solution">Solution</a>
-                <a class="lien" href="#fonctionnalites">Fonctionnalités</a>
+                <a class="lien" href="#domaines">Domaines</a>
                 <a class="lien" href="#territoire">Territoire</a>
+                <a class="lien" href="#securite">Sécurité</a>
                 <a class="lien" href="#apropos">À propos</a>
+                <a class="lien" href="/credits">Crédits</a>
                 <a class="btn" href="/login">Accéder à mon espace</a>
             </nav>
         </div>
@@ -355,15 +378,16 @@
             <div class="conteneur">
                 <div>
                     <p class="surtitre">Gestion du patrimoine public togolais</p>
-                    <h2>Une vision claire des biens publics.<br>Un suivi à chaque étape.</h2>
+                    <h2>Une vision nationale du patrimoine public.<br>Un suivi fiable, de l'inventaire à la traçabilité.</h2>
                     <p class="description">
-                        TogoPatrim réunit l'inventaire, la consultation des biens et le suivi
-                        des opérations patrimoniales dans un espace de travail structuré,
-                        adapté aux acteurs de la gestion publique.
+                        TogoPatrim structure l'inventaire, la consultation et le suivi
+                        des biens publics. Il aide les institutions à localiser leurs
+                        ressources, documenter les opérations, contrôler les mouvements
+                        et préserver la traçabilité du patrimoine de l'État.
                     </p>
                     <div class="hero-actions">
                         <a class="btn" href="/login">Accéder à mon espace</a>
-                        <a class="btn btn-secondaire" href="#fonctionnalites">Découvrir la solution</a>
+                        <a class="btn btn-secondaire" href="#domaines">Découvrir les domaines</a>
                     </div>
                 </div>
                 <figure class="hero-carte">
@@ -379,43 +403,49 @@
             </div>
         </section>
 
-        <!-- ===== Fonctionnalités ===== -->
-        <section class="fonctionnalites" id="fonctionnalites">
+        <!-- ===== Domaines ===== -->
+        <section class="domaines" id="domaines">
             <div class="conteneur">
-                <p class="surtitre">Fonctionnalités</p>
-                <h2 class="titre-section">Un cycle patrimonial complet, module par module.</h2>
+                <p class="surtitre">Domaines</p>
+                <h2 class="titre-section">Une plateforme pensée pour tous les biens publics.</h2>
                 <p class="intro-section">
-                    Chaque bien est identifié, localisé, suivi dans le temps et documenté.
-                    Les accès sont différenciés selon les rôles et les permissions.
+                    TogoPatrim couvre l'ensemble des domaines du patrimoine public.
+                    L'état d'avancement de chaque domaine est indiqué honnêtement.
                 </p>
-                <div class="grille-fonctionnalites">
-                    <article class="bloc-fonctionnalite">
-                        <span class="numero">01</span>
-                        <h3>Patrimoine</h3>
-                        <p>Retrouvez chaque bien public dans une liste consultable : recherche, état, localisation et fiche détaillée en lecture seule.</p>
+                <div class="grille-domaines">
+                    <article class="domaine">
+                        <h3>Patrimoine <span class="statut dispo">Disponible</span></h3>
+                        <p>Immobilier public, équipements et mobilier, véhicules : consultation des fiches, états, localisations et historique.</p>
                     </article>
-                    <article class="bloc-fonctionnalite">
-                        <span class="numero">02</span>
-                        <h3>Mouvements</h3>
-                        <p>Affectations, transferts, réparations et sorties : chaque opération est tracée avec son auteur et son historique.</p>
+                    <article class="domaine">
+                        <h3>Mouvements <span class="statut dispo">Disponible</span></h3>
+                        <p>Affectations, transferts, réparations et sorties : circuit de validation et traçabilité des opérations.</p>
                     </article>
-                    <article class="bloc-fonctionnalite">
-                        <span class="numero">03</span>
-                        <h3>Inventaires</h3>
-                        <p>Organisez des campagnes d'inventaire physique, relevez les écarts entre le registre et le terrain, puis faites valider les résultats.</p>
+                    <article class="domaine">
+                        <h3>Inventaires <span class="statut dispo">Disponible</span></h3>
+                        <p>Campagnes d'inventaire physique, relevés de présence ou d'absence, écarts et validation.</p>
                     </article>
-                    <article class="bloc-fonctionnalite">
-                        <span class="numero">04</span>
-                        <h3>Documents</h3>
-                        <p>Associez à chaque bien les pièces utiles : factures, actes de propriété, assurances et justificatifs.</p>
+                    <article class="domaine">
+                        <h3>Documents <span class="statut prep">En préparation</span></h3>
+                        <p>Factures, actes, assurances et justificatifs associés aux biens — consultation en cours de déploiement.</p>
+                    </article>
+                    <article class="domaine">
+                        <h3>Santé &amp; Éducation <span class="statut non">Non disponible</span></h3>
+                        <p>Equipements et infrastructures des secteurs santé et éducation : domaine prévu dans l'architecture.</p>
+                    </article>
+                    <article class="domaine">
+                        <h3>Foncier &amp; Réserves <span class="statut non">Non disponible</span></h3>
+                        <p>Titres fonciers, réserves de l'État et domaines patrimoniaux : cadrage en cours.</p>
+                    </article>
+                    <article class="domaine">
+                        <h3>Marchés &amp; Recettes <span class="statut non">Non disponible</span></h3>
+                        <p>Équipements de marchés et suivi des recettes : nécessite une intégration financière réelle.</p>
+                    </article>
+                    <article class="domaine">
+                        <h3>Paiements <span class="statut non">Non disponible</span></h3>
+                        <p>Aucune transaction n'est traitée par la plateforme : le paiement exige une intégration avec un système de recouvrement certifié.</p>
                     </article>
                 </div>
-                <p class="note-disponibilite">
-                    <strong>Disponibilité :</strong> l'espace de connexion et la consultation
-                    des biens, mouvements et campagnes d'inventaire sont accessibles en
-                    lecture seule. Le module Documents et les opérations d'écriture sont
-                    encore en cours de déploiement.
-                </p>
             </div>
         </section>
 
@@ -429,18 +459,24 @@
                 </div>
                 <div>
                     <p class="surtitre">Territoire</p>
-                    <h2 class="titre-section">Conçu pour les réalités du terrain togolais.</h2>
+                    <h2 class="titre-section">Cinq régions, une même exigence de suivi.</h2>
                     <p class="intro-section">
-                        Le projet tient compte des contraintes observées sur le terrain :
-                        connectivité intermittente, appareils modestes et besoin de procédures
-                        compréhensibles par tous les agents.
+                        Le Togo est organisé en cinq régions administratives.
+                        TogoPatrim est conçu pour s'adapter à cette organisation territoriale
+                        et aux contraintes du terrain.
                     </p>
-                    <ul class="points">
-                        <li>Mode hors ligne avec synchronisation, pour les zones à faible couverture.</li>
-                        <li>Interface sobre et lisible, adaptée aux téléphones Android d'entrée de gamme.</li>
-                        <li>Inventaire express pour les relevés terrain et les zones rurales.</li>
-                        <li>Journal d'audit : chaque action sensible est enregistrée avec son auteur.</li>
-                    </ul>
+                    <div class="regions">
+                        <div class="region"><strong>Savanes</strong><span>Région septentrionale</span></div>
+                        <div class="region"><strong>Kara</strong><span>Région centrale-nord</span></div>
+                        <div class="region"><strong>Centrale</strong><span>Région du centre</span></div>
+                        <div class="region"><strong>Plateaux</strong><span>Région centre-sud</span></div>
+                        <div class="region"><strong>Maritime</strong><span>Région côtière, siège de Lomé</span></div>
+                    </div>
+                    <p class="note-limite">
+                        Carte : silhouette nationale vérifiée uniquement — le découpage
+                        régional détaillé sera ajouté lorsqu'une source cartographique
+                        fiable sera validée.
+                    </p>
                 </div>
             </div>
         </section>
@@ -457,13 +493,28 @@
                     </article>
                     <article class="etape">
                         <h3>Suivre les opérations</h3>
-                        <p>Affectations, transferts et interventions sont enregistrés au fil de l'eau.</p>
+                        <p>Affectations, transferts, inventaires et interventions sont enregistrés au fil de l'eau.</p>
                     </article>
                     <article class="etape">
                         <h3>Contrôler et consulter</h3>
-                        <p>Inventaires, écarts et historique restent consultables pour le suivi et le contrôle.</p>
+                        <p>Écarts, alertes et historique restent consultables pour le suivi et le contrôle.</p>
                     </article>
                 </div>
+            </div>
+        </section>
+
+        <!-- ===== Sécurité ===== -->
+        <section class="securite" id="securite">
+            <div class="conteneur">
+                <p class="surtitre">Sécurité</p>
+                <h2 class="titre-section">Des accès maîtrisés, des actions tracées.</h2>
+                <ul>
+                    <li><strong>Comptes authentifiés</strong> — chaque utilisateur se connecte avec son propre compte ; les comptes désactivés sont refusés.</li>
+                    <li><strong>Permissions granulaires</strong> — consulter, créer, valider, exporter : chaque action exige la permission correspondante, vérifiée par chaque service.</li>
+                    <li><strong>Journal d'audit</strong> — les actions sensibles sont enregistrées avec leur auteur, leur date et leur portée.</li>
+                    <li><strong>Tokens à durée limitée</strong> — les accès techniques entre services expirent explicitement et sont révoqués à la déconnexion.</li>
+                    <li><strong>Données protégées</strong> — aucune donnée opérationnelle n'est exposée sur l'espace public ; les secrets ne figurent ni dans les pages ni dans le navigateur.</li>
+                </ul>
             </div>
         </section>
 
@@ -478,9 +529,10 @@
                     par l'État togolais. Les données présentées sont des données de test.
                 </p>
                 <p>
-                    L'objectif est de montrer comment un outil de gestion patrimoniale
-                    peut répondre aux besoins de transparence et de traçabilité
-                    des acteurs publics, avec une architecture modulaire et sécurisée.
+                    L'objectif est de montrer comment une plateforme de gouvernance
+                    patrimoniale peut répondre aux besoins de transparence et de
+                    traçabilité des acteurs publics, avec une architecture modulaire
+                    et des contrôles d'accès réels.
                 </p>
                 <p>
                     <a href="/credits" style="color: var(--vert); font-weight:600;">Crédits et sources des symboles</a>

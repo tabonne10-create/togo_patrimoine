@@ -261,6 +261,13 @@
         .retour { display: inline-block; margin-bottom: 1rem; color: var(--vert); text-decoration: none; font-size: .88rem; font-weight: 600; }
         .retour:hover { text-decoration: underline; }
 
+        /* Domaines métier */
+        .intro-section { color: var(--gris); max-width: 640px; }
+        .grille-domaines { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; margin-top: 1.6rem; }
+        .domaine { border: 1px solid var(--bordure); border-radius: 12px; padding: 1.2rem 1.3rem; background: var(--fond); }
+        .domaine h3 { display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-size: .98rem; }
+        .domaine p { font-size: .85rem; color: var(--gris); margin-top: .4rem; }
+
         @media (max-width: 860px) {
             .layout { flex-direction: column; }
             .sidebar { width: 100%; height: auto; position: static; }
@@ -289,6 +296,15 @@
             <a class="item @if(request()->routeIs('patrimoine.*')) actif @endif" href="/patrimoine">Patrimoine</a>
             <a class="item @if(request()->routeIs('mouvements.*')) actif @endif" href="/mouvements">Mouvements</a>
             <a class="item @if(request()->routeIs('inventaire.*')) actif @endif" href="/inventaires">Inventaires</a>
+            <a class="item @if(request()->routeIs('domaines.*')) actif @endif" href="/domaines">Domaines</a>
+            @php($u = auth()->user())
+            @if($u && ($u->hasPermission('users.view') || $u->hasPermission('roles.view') || $u->hasPermission('audit.view')))
+            <div class="groupe">Administration</div>
+            <a class="item @if(request()->routeIs('admin.*')) actif @endif" href="/admin">Vue d'ensemble</a>
+            <a class="item @if(request()->routeIs('admin.users')) actif @endif" href="/admin/utilisateurs">Utilisateurs</a>
+            <a class="item @if(request()->routeIs('admin.roles')) actif @endif" href="/admin/roles">Rôles &amp; permissions</a>
+            <a class="item @if(request()->routeIs('admin.audit')) actif @endif" href="/admin/audit">Journal d'audit</a>
+            @endif
             <div class="groupe">Modules</div>
             <span class="item desactive">Documents <span class="bientot">bientôt</span></span>
         </nav>
