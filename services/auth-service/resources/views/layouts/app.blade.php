@@ -287,9 +287,9 @@
             <div class="groupe">Pilotage</div>
             <a class="item @if(request()->routeIs('dashboard')) actif @endif" href="/dashboard">Tableau de bord</a>
             <a class="item @if(request()->routeIs('patrimoine.*')) actif @endif" href="/patrimoine">Patrimoine</a>
+            <a class="item @if(request()->routeIs('mouvements.*')) actif @endif" href="/mouvements">Mouvements</a>
+            <a class="item @if(request()->routeIs('inventaire.*')) actif @endif" href="/inventaires">Inventaires</a>
             <div class="groupe">Modules</div>
-            <span class="item desactive">Mouvements <span class="bientot">bientôt</span></span>
-            <span class="item desactive">Inventaires <span class="bientot">bientôt</span></span>
             <span class="item desactive">Documents <span class="bientot">bientôt</span></span>
         </nav>
         <div class="pied">Projet académique — Démonstration</div>

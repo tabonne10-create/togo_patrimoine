@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PatrimoineGateway;
+use App\Services\ServiceGateway;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,7 +14,12 @@ use Illuminate\View\View;
  */
 class PatrimoineController extends Controller
 {
-    public function __construct(private PatrimoineGateway $gateway) {}
+    private ServiceGateway $gateway;
+
+    public function __construct()
+    {
+        $this->gateway = ServiceGateway::for('patrimoine');
+    }
 
     /**
      * Liste paginée des biens, avec recherche.

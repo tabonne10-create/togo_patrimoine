@@ -412,8 +412,9 @@
                 </div>
                 <p class="note-disponibilite">
                     <strong>Disponibilité :</strong> l'espace de connexion et la consultation
-                    des biens sont en cours d'activation. Les modules Mouvements, Inventaires
-                    et Documents sont planifiés et ne sont pas encore accessibles.
+                    des biens, mouvements et campagnes d'inventaire sont accessibles en
+                    lecture seule. Le module Documents et les opérations d'écriture sont
+                    encore en cours de déploiement.
                 </p>
             </div>
         </section>

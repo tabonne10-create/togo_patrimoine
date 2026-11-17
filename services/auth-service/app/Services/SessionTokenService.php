@@ -39,10 +39,10 @@ class SessionTokenService
             }
         }
 
-        $expiresAt = now()->addMinutes((int) config('services.patrimoine.token_ttl', 480));
+        $expiresAt = now()->addMinutes((int) config('services.internal.token_ttl', 480));
         $accessToken = $user->createToken(
-            'session-web-patrimoine',
-            ['patrimoine:read'],
+            'session-web',
+            ['service:read'],
             $expiresAt
         );
 

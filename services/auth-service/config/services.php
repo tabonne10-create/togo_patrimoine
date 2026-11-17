@@ -36,14 +36,27 @@ return [
     ],
 
     /*
-    | Service métier patrimoine (appels serveur-à-serveur).
-    | L'URL ne doit jamais être exposée côté navigateur.
+    | Services métier (appels serveur-à-serveur).
+    | Les URL ne doivent jamais être exposées côté navigateur.
     */
+    'internal' => [
+        // Durée de vie explicite du token de session (minutes)
+        'token_ttl' => env('INTERNAL_TOKEN_TTL', 480),
+    ],
+
     'patrimoine' => [
         'url' => env('PATRIMOINE_SERVICE_URL', 'http://localhost:8002'),
         'timeout' => env('PATRIMOINE_TIMEOUT', 5),
-        // Durée de vie explicite du token de session (minutes)
-        'token_ttl' => env('PATRIMOINE_TOKEN_TTL', 480),
+    ],
+
+    'mouvements' => [
+        'url' => env('MOUVEMENTS_SERVICE_URL', 'http://localhost:8004'),
+        'timeout' => env('MOUVEMENTS_TIMEOUT', 5),
+    ],
+
+    'inventaire' => [
+        'url' => env('INVENTAIRE_SERVICE_URL', 'http://localhost:8003'),
+        'timeout' => env('INVENTAIRE_TIMEOUT', 5),
     ],
 
 ];

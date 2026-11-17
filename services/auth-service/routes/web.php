@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\InventaireController;
+use App\Http\Controllers\MouvementsController;
 use App\Http\Controllers\PatrimoineController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,4 +34,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Consultation patrimoine (lecture seule, via patrimoine-service)
     Route::get('/patrimoine', [PatrimoineController::class, 'index'])->name('patrimoine.index');
     Route::get('/patrimoine/{asset}', [PatrimoineController::class, 'show'])->name('patrimoine.show');
+
+    // Consultation mouvements (lecture seule, via mouvements-service)
+    Route::get('/mouvements', [MouvementsController::class, 'index'])->name('mouvements.index');
+    Route::get('/mouvements/{movement}', [MouvementsController::class, 'show'])->name('mouvements.show');
+
+    // Consultation inventaires (lecture seule, via inventaire-service)
+    Route::get('/inventaires', [InventaireController::class, 'index'])->name('inventaire.index');
+    Route::get('/inventaires/{campaign}', [InventaireController::class, 'show'])->name('inventaire.show');
 });

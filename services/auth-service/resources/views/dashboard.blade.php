@@ -47,8 +47,8 @@
     <h3>Modules</h3>
     <div class="chips">
         <span class="chip">Patrimoine — consultation</span>
-        <span class="chip off">Mouvements — bientôt</span>
-        <span class="chip off">Inventaires — bientôt</span>
+        <span class="chip">Mouvements — consultation</span>
+        <span class="chip">Inventaires — consultation</span>
         <span class="chip off">Documents — bientôt</span>
     </div>
 </div>
