@@ -16,6 +16,10 @@ Route::get('/credits', function () {
     return view('credits');
 })->name('credits');
 
+Route::get('/securite', function () {
+    return view('securite');
+})->name('securite');
+
 // --- Authentification web (session Laravel) ---
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');

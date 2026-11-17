@@ -286,23 +286,21 @@
         .etape p { font-size: .88rem; color: #B9CCC4; }
 
         /* ---------- Sécurité ---------- */
-        .securite .conteneur { max-width: 900px; }
-        .securite ul { list-style: none; margin-top: 1.4rem; }
-        .securite li {
-            padding: .7rem 0 .7rem 1.7rem;
-            position: relative;
-            border-bottom: 1px solid var(--bordure);
-            font-size: .95rem;
+        .securite .conteneur { max-width: 1000px; }
+        .garanties {
+            margin-top: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
         }
-        .securite li::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 1rem;
-            width: 9px; height: 9px;
-            border-radius: 50%;
-            background: var(--vert);
+        .garantie {
+            border: 1px solid var(--bordure);
+            border-radius: 12px;
+            padding: 1.4rem 1.5rem;
+            background: var(--carte);
         }
-        .securite li strong { color: var(--vert-sombre); }
+        .garantie h3 { color: var(--vert-sombre); font-size: 1rem; margin-bottom: .5rem; }
+        .garantie p { font-size: .9rem; color: var(--gris); }
 
         /* ---------- À propos ---------- */
         .apropos .conteneur { max-width: 760px; }
@@ -506,15 +504,33 @@
         <!-- ===== Sécurité ===== -->
         <section class="securite" id="securite">
             <div class="conteneur">
-                <p class="surtitre">Sécurité</p>
+                <p class="surtitre">Sécurité et confiance</p>
                 <h2 class="titre-section">Des accès maîtrisés, des actions tracées.</h2>
-                <ul>
-                    <li><strong>Comptes authentifiés</strong> — chaque utilisateur se connecte avec son propre compte ; les comptes désactivés sont refusés.</li>
-                    <li><strong>Permissions granulaires</strong> — consulter, créer, valider, exporter : chaque action exige la permission correspondante, vérifiée par chaque service.</li>
-                    <li><strong>Journal d'audit</strong> — les actions sensibles sont enregistrées avec leur auteur, leur date et leur portée.</li>
-                    <li><strong>Tokens à durée limitée</strong> — les accès techniques entre services expirent explicitement et sont révoqués à la déconnexion.</li>
-                    <li><strong>Données protégées</strong> — aucune donnée opérationnelle n'est exposée sur l'espace public ; les secrets ne figurent ni dans les pages ni dans le navigateur.</li>
-                </ul>
+                <div class="garanties">
+                    <article class="garantie">
+                        <h3>Accès personnalisé</h3>
+                        <p>Chaque utilisateur accède à son espace avec son propre compte.
+                        Les comptes désactivés ne peuvent plus accéder à la plateforme.</p>
+                    </article>
+                    <article class="garantie">
+                        <h3>Droits adaptés</h3>
+                        <p>Les informations et actions disponibles dépendent du rôle
+                        et des autorisations de chaque utilisateur.</p>
+                    </article>
+                    <article class="garantie">
+                        <h3>Traçabilité</h3>
+                        <p>Les opérations importantes sont enregistrées avec leur auteur,
+                        leur date et leur objet, afin de préserver l'historique.</p>
+                    </article>
+                    <article class="garantie">
+                        <h3>Protection des données</h3>
+                        <p>Les informations opérationnelles et personnelles sont protégées.
+                        Elles ne sont pas exposées sur l'espace public.</p>
+                    </article>
+                </div>
+                <p style="margin-top:1.4rem">
+                    <a href="/securite" style="font-size:.85rem; color: var(--vert);">En savoir plus sur la sécurité</a>
+                </p>
             </div>
         </section>
 
