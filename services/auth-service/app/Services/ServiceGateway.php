@@ -36,6 +36,14 @@ class ServiceGateway
         return $this->call($user, $request, 'get', $path, $query);
     }
 
+    /**
+     * POST JSON sur l'API du service (même contrat de retour que get()).
+     */
+    public function post(User $user, Request $request, string $path, array $body = []): array
+    {
+        return $this->call($user, $request, 'post', $path, $body);
+    }
+
     private function call(User $user, Request $request, string $method, string $path, array $params = [], bool $retried = false): array
     {
         $token = $this->tokens->tokenFor($user, $request);

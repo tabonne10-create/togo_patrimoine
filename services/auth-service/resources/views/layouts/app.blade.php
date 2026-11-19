@@ -297,6 +297,7 @@
             <a class="item @if(request()->routeIs('mouvements.*')) actif @endif" href="/mouvements">Mouvements</a>
             <a class="item @if(request()->routeIs('inventaire.*')) actif @endif" href="/inventaires">Inventaires</a>
             <a class="item @if(request()->routeIs('domaines.*')) actif @endif" href="/domaines">Domaines</a>
+            <a class="item @if(request()->routeIs('scan.*')) actif @endif" href="/scan">Scanner</a>
             @php($u = auth()->user())
             @if($u && ($u->hasPermission('users.view') || $u->hasPermission('roles.view') || $u->hasPermission('audit.view')))
             <div class="groupe">Administration</div>

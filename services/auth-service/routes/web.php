@@ -6,6 +6,7 @@ use App\Http\Controllers\DomainesController;
 use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\MouvementsController;
 use App\Http\Controllers\PatrimoineController;
+use App\Http\Controllers\ScanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -51,6 +52,15 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Domaines métier couverts par la plateforme
     Route::get('/domaines', [DomainesController::class, 'index'])->name('domaines.index');
+
+    // Scanner de biens (mobile-first, lecture + relevé + écart)
+    Route::get('/scan', [ScanController::class, 'index'])->name('scan.index');
+    Route::post('/scan/verifier', [ScanController::class, 'verify'])
+        ->middleware('throttle:30,1')->name('scan.verify');
+    Route::post('/scan/releve', [ScanController::class, 'releve'])
+        ->middleware('throttle:30,1')->name('scan.releve');
+    Route::post('/scan/anomalie', [ScanController::class, 'anomalie'])
+        ->middleware('throttle:30,1')->name('scan.anomalie');
 
     // Espace administrateur (permissions vérifiées dans le contrôleur)
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');

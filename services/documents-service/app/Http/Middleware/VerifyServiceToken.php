@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Models\ServiceUser;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,27 +23,22 @@ class VerifyServiceToken
             return response()->json(['message' => 'Token manquant.'], 401);
         }
 
-        $cacheKey = 'auth_user:'.hash('sha256', $token);
+        // Pas de cache des validations positives : un token révoqué ou un
+        // compte désactivé doit être refusé immédiatement, pas après un TTL.
+        try {
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->timeout(5)
+                ->retry(1, 200)
+                ->get(rtrim(config('services.auth.url'), '/').'/api/auth/me');
 
-        $userData = Cache::remember($cacheKey, 60, function () use ($token) {
-            try {
-                $response = Http::withToken($token)
-                    ->acceptJson()
-                    ->timeout(5)
-                    ->retry(1, 200)
-                    ->get(rtrim(config('services.auth.url'), '/').'/api/auth/me');
+            $userData = $response->successful() ? $response->json('user') : null;
+        } catch (\Throwable $e) {
+            report($e);
+            $userData = null;
+        }
 
-                if ($response->successful()) {
-                    return $response->json('user');
-                }
-            } catch (\Throwable $e) {
-                report($e);
-            }
-
-            return null;
-        });
-
-        if (! $userData) {
+        if (! $userData || ($userData['is_active'] ?? true) === false) {
             return response()->json([
                 'message' => 'Token invalide ou service d\'authentification injoignable.',
             ], 401);
