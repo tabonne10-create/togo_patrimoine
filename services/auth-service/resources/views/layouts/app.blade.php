@@ -300,6 +300,9 @@
             <a class="item @if(request()->routeIs('domaines.*')) actif @endif" href="/domaines">Domaines</a>
             <a class="item @if(request()->routeIs('scan.*')) actif @endif" href="/scan">Scanner</a>
             @php($u = auth()->user())
+            @if($u && $u->hasPermission('reports.view'))
+            <a class="item @if(request()->routeIs('rapports.*')) actif @endif" href="/rapports">Rapports</a>
+            @endif
             @if($u && ($u->hasPermission('users.view') || $u->hasPermission('roles.view') || $u->hasPermission('audit.view')))
             <div class="groupe">Administration</div>
             <a class="item @if(request()->routeIs('admin.*')) actif @endif" href="/admin">Vue d'ensemble</a>

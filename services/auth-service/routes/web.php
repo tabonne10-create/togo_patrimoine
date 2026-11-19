@@ -8,6 +8,7 @@ use App\Http\Controllers\DomainesController;
 use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\MouvementsController;
 use App\Http\Controllers\PatrimoineController;
+use App\Http\Controllers\RapportsController;
 use App\Http\Controllers\ScanController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Documents : téléchargement proxyfié (lecture seule, permissions du service)
     Route::get('/documents/{document}/telecharger', [DocumentsController::class, 'download'])
         ->name('documents.download');
+
+    // Rapports agrégés (données réelles, permission reports.view)
+    Route::get('/rapports', [RapportsController::class, 'index'])->name('rapports.index');
 
     // Domaines métier couverts par la plateforme
     Route::get('/domaines', [DomainesController::class, 'index'])->name('domaines.index');
