@@ -98,6 +98,31 @@
     @else
         <p class="vide">Aucun document associé.</p>
     @endif
+
+    @if(!empty($serviceDocs))
+        <h3 style="margin-top:1.2rem">Documents téléchargeables</h3>
+        <ul class="historique">
+            @foreach($serviceDocs as $d)
+                <li>
+                    <strong>{{ $d['title'] ?? $d['original_name'] ?? 'Document' }}</strong>
+                    @if(!empty($d['type'])) — {{ $d['type'] }}@endif
+                    @if(!empty($d['size'])) <span class="quand">({{ number_format($d['size']/1024, 0, ',', ' ') }} Ko)</span>@endif
+                    <div class="quand">
+                        {{ !empty($d['expires_at']) ? 'Valable jusqu\'au '.\Illuminate\Support\Carbon::parse($d['expires_at'])->format('d/m/Y').' · ' : '' }}
+                        <a href="/documents/{{ $d['id'] }}/telecharger">Télécharger</a>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @elseif(isset($docsAvailable) && !$docsAvailable)
+        <p class="vide" style="margin-top:.8rem;font-size:.82rem">
+            @if(($docsStatus ?? 0) === 403)
+                Votre compte ne dispose pas de la permission de consultation des documents.
+            @else
+                Le service documents est injoignable — liste des fichiers indisponible.
+            @endif
+        </p>
+    @endif
 </div>
 
 @endif

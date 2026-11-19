@@ -52,9 +52,24 @@ class PatrimoineController extends Controller
     {
         $result = $this->gateway->get($request->user(), $request, '/api/assets/'.$asset);
 
+        // Documents téléchargeables via documents-service (lecture seule).
+        // Le service applique ses propres policies (documents.view,
+        // filtrage régional) — on n'affiche que ce qu'il renvoie.
+        $serviceDocs = [];
+        $docsResult = ServiceGateway::for('documents')->get(
+            $request->user(), $request, '/api/documents',
+            ['asset_uuid' => $asset, 'status' => 'actif', 'per_page' => 50]
+        );
+        if ($docsResult['ok']) {
+            $serviceDocs = $docsResult['data']['data'] ?? [];
+        }
+
         return view('patrimoine.show', [
             'result' => $result,
             'asset' => $result['ok'] ? ($result['data']['asset'] ?? null) : null,
+            'serviceDocs' => $serviceDocs,
+            'docsStatus' => $docsResult['status'],
+            'docsAvailable' => $docsResult['ok'],
         ]);
     }
 }

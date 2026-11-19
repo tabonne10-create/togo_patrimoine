@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CarteController;
+use App\Http\Controllers\DocumentsController;
 use App\Http\Controllers\DomainesController;
 use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\MouvementsController;
@@ -49,6 +51,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Consultation inventaires (lecture seule, via inventaire-service)
     Route::get('/inventaires', [InventaireController::class, 'index'])->name('inventaire.index');
     Route::get('/inventaires/{campaign}', [InventaireController::class, 'show'])->name('inventaire.show');
+
+    // Carte nationale opérationnelle (lecture seule, données réelles)
+    Route::get('/carte', [CarteController::class, 'index'])->name('carte.index');
+
+    // Documents : téléchargement proxyfié (lecture seule, permissions du service)
+    Route::get('/documents/{document}/telecharger', [DocumentsController::class, 'download'])
+        ->name('documents.download');
 
     // Domaines métier couverts par la plateforme
     Route::get('/domaines', [DomainesController::class, 'index'])->name('domaines.index');

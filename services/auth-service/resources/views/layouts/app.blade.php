@@ -296,6 +296,7 @@
             <a class="item @if(request()->routeIs('patrimoine.*')) actif @endif" href="/patrimoine">Patrimoine</a>
             <a class="item @if(request()->routeIs('mouvements.*')) actif @endif" href="/mouvements">Mouvements</a>
             <a class="item @if(request()->routeIs('inventaire.*')) actif @endif" href="/inventaires">Inventaires</a>
+<a class="item @if(request()->routeIs('carte.*')) actif @endif" href="/carte">Carte</a>
             <a class="item @if(request()->routeIs('domaines.*')) actif @endif" href="/domaines">Domaines</a>
             <a class="item @if(request()->routeIs('scan.*')) actif @endif" href="/scan">Scanner</a>
             @php($u = auth()->user())

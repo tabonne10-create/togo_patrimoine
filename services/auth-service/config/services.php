@@ -59,4 +59,9 @@ return [
         'timeout' => env('INVENTAIRE_TIMEOUT', 5),
     ],
 
+    'documents' => [
+        'url' => env('DOCUMENTS_SERVICE_URL', 'http://127.0.0.1:8005'),
+        'timeout' => env('DOCUMENTS_TIMEOUT', 10),
+    ],
+
 ];

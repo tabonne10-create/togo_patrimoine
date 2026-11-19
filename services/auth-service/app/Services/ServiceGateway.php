@@ -44,6 +44,30 @@ class ServiceGateway
         return $this->call($user, $request, 'post', $path, $body);
     }
 
+    /**
+     * Téléchargement binaire (documents). Retourne la réponse HTTP brute
+     * du service pour permettre le streaming ; le jeton reste côté serveur.
+     */
+    public function download(User $user, Request $request, string $path): ?\Illuminate\Http\Client\Response
+    {
+        $token = $this->tokens->tokenFor($user, $request);
+        $base = config("services.{$this->service}.url");
+        if (! $token || ! $base) {
+            return null;
+        }
+
+        try {
+            $response = Http::withToken($token)
+                ->timeout((int) config("services.{$this->service}.timeout", 10))
+                ->get(rtrim((string) $base, '/').$path);
+        } catch (\Throwable $e) {
+            report($e);
+            return null;
+        }
+
+        return $response->successful() ? $response : null;
+    }
+
     private function call(User $user, Request $request, string $method, string $path, array $params = [], bool $retried = false): array
     {
         $token = $this->tokens->tokenFor($user, $request);
