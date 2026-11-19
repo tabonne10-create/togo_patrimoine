@@ -32,7 +32,7 @@ services:
       - pgdata_auth:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
-      - "5433:5432"
+      - "127.0.0.1:15433:5432"
 
   db-patrimoine:
     image: postgres:16-alpine
@@ -46,7 +46,7 @@ services:
       - pgdata_patrimoine:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
-      - "5434:5432"
+      - "127.0.0.1:15434:5432"
 
   db-inventaire:
     image: postgres:16-alpine
@@ -60,7 +60,7 @@ services:
       - pgdata_inventaire:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
-      - "5435:5432"
+      - "127.0.0.1:15435:5432"
 
   db-mouvements:
     image: postgres:16-alpine
@@ -74,7 +74,7 @@ services:
       - pgdata_mouvements:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
-      - "5436:5432"
+      - "127.0.0.1:15436:5432"
 
   db-documents:
     image: postgres:16-alpine
@@ -88,7 +88,7 @@ services:
       - pgdata_documents:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
-      - "5437:5432"
+      - "127.0.0.1:15437:5432"
 
   # db-notifications et db-reporting désactivés : services notifications/reporting
   # pas encore développés (pas de code sur disque). Décommenter quand prêts.
