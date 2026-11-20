@@ -20,6 +20,12 @@
     </div>
 @else
 
+@if($canUpdate ?? false)
+<div class="actions" style="margin-top:0;margin-bottom:1.2rem">
+    <a class="btn secondaire" href="/patrimoine/{{ $asset['id'] }}/modifier">Modifier la fiche</a>
+</div>
+@endif
+
 <div class="carte">
     <h3>Identification</h3>
     <div class="grille-fiche">
@@ -122,6 +128,40 @@
                 Le service documents est injoignable — liste des fichiers indisponible.
             @endif
         </p>
+    @endif
+
+    @if($canManageDocs ?? false)
+    <h3 style="margin-top:1.2rem">Associer un document</h3>
+    <form method="POST" action="/documents" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="asset_uuid" value="{{ $asset['id'] }}">
+        <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+            <div>
+                <label for="doc_title">Titre *</label>
+                <input type="text" id="doc_title" name="title" required maxlength="255" placeholder="Ex. Facture d'achat">
+            </div>
+            <div>
+                <label for="doc_type">Type *</label>
+                <select id="doc_type" name="type" required>
+                    <option value="">— Choisir —</option>
+                    <option value="photo">Photo</option>
+                    <option value="facture">Facture</option>
+                    <option value="contrat">Contrat</option>
+                    <option value="pv">Procès-verbal</option>
+                    <option value="garantie">Garantie</option>
+                    <option value="justificatif">Justificatif</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+            <div>
+                <label for="doc_file">Fichier * <span class="optionnel">(10 Mo max)</span></label>
+                <input type="file" id="doc_file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.txt">
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn">Associer le document</button>
+        </div>
+    </form>
     @endif
 </div>
 

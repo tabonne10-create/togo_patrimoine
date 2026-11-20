@@ -22,6 +22,33 @@
     </div>
 @else
 
+@php($campagneStatut = $campaign['status'] ?? '')
+@if(($campagneStatut === 'brouillon' && ($canManage ?? false))
+    || ($campagneStatut === 'en_cours' && ($canManage ?? false))
+    || ($campagneStatut === 'terminee' && ($canValidate ?? false)))
+<div class="actions" style="margin-top:0;margin-bottom:1.2rem">
+    @if($campagneStatut === 'brouillon' && ($canManage ?? false))
+        <form method="POST" action="/inventaires/{{ $campaign['id'] }}/demarrer">
+            @csrf
+            <button type="submit" class="btn">Démarrer la campagne</button>
+        </form>
+    @endif
+    @if($campagneStatut === 'en_cours' && ($canManage ?? false))
+        <form method="POST" action="/inventaires/{{ $campaign['id'] }}/cloturer" onsubmit="return confirm('Clôturer la campagne ? Les écarts des biens non scannés seront générés.');">
+            @csrf
+            <button type="submit" class="btn">Clôturer la campagne</button>
+        </form>
+        <a class="btn secondaire" href="/scan">Ouvrir le scanner</a>
+    @endif
+    @if($campagneStatut === 'terminee' && ($canValidate ?? false))
+        <form method="POST" action="/inventaires/{{ $campaign['id'] }}/valider" onsubmit="return confirm('Valider définitivement cette campagne ?');">
+            @csrf
+            <button type="submit" class="btn">Valider la campagne</button>
+        </form>
+    @endif
+</div>
+@endif
+
 <div class="carte">
     <h3>Campagne</h3>
     <div class="grille-fiche">

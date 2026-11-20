@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCampaignRequest;
+use App\Services\AuditLogger;
 use App\Services\ServiceGateway;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Consultation en lecture seule des campagnes d'inventaire.
- * Données issues de l'inventaire-service via ServiceGateway
- * (appels serveur-à-serveur, aucun accès direct à sa base).
+ * Campagnes d'inventaire : consultation et écritures contrôlées
+ * (création, démarrage, clôture, validation) via l'inventaire-service.
+ * Les relevés et anomalies terrain restent dans le scanner ;
+ * permissions revérifiées côté serveur, chaque action est auditée.
  */
 class InventaireController extends Controller
 {
@@ -47,7 +51,7 @@ class InventaireController extends Controller
     }
 
     /**
-     * Détail d'une campagne : informations + biens suivis (lecture seule).
+     * Détail d'une campagne : informations + biens suivis.
      */
     public function show(Request $request, string $campaign): View
     {
@@ -61,6 +65,125 @@ class InventaireController extends Controller
             'campaign' => $result['ok'] ? ($result['data']['campaign'] ?? $result['data'] ?? null) : null,
             'itemsResult' => $itemsResult,
             'items' => $itemsResult['ok'] ? ($itemsResult['data']['data'] ?? $itemsResult['data'] ?? []) : [],
+            'canManage' => $request->user()->hasPermission('inventory.manage'),
+            'canValidate' => $request->user()->hasPermission('inventory.validate'),
         ]);
+    }
+
+    /**
+     * Formulaire de création d'une campagne (permission inventory.manage).
+     */
+    public function create(Request $request): View
+    {
+        abort_unless($request->user()->hasPermission('inventory.manage'), 403);
+
+        return view('inventaire.create', [
+            'regions' => [
+                'maritime' => 'Région Maritime',
+                'plateaux' => 'Région des Plateaux',
+                'centrale' => 'Région Centrale',
+                'kara' => 'Région de la Kara',
+                'savanes' => 'Région des Savanes',
+            ],
+        ]);
+    }
+
+    /**
+     * Crée la campagne (statut brouillon) puis audite.
+     */
+    public function store(StoreCampaignRequest $request): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('inventory.manage'), 403);
+
+        $data = $request->validated();
+        $result = $this->gateway->post($request->user(), $request, '/api/campaigns', $data);
+
+        $campaignId = $result['ok'] ? ($result['data']['campaign']['id'] ?? null) : null;
+        AuditLogger::log('campaign.created', $request->user(), 'InventoryCampaign', $campaignId,
+            null, ['ok' => $result['ok'], 'data' => $data], $request);
+
+        if (! $result['ok']) {
+            return back()->withInput()->withErrors([
+                'campagne' => $this->message($result, 'Création de la campagne impossible.'),
+            ]);
+        }
+
+        return redirect()
+            ->route('inventaire.show', $campaignId)
+            ->with('succes', 'Campagne « '.($result['data']['campaign']['name'] ?? $data['name']).' » créée (brouillon).');
+    }
+
+    /**
+     * Démarre une campagne en brouillon (permission inventory.manage).
+     */
+    public function start(Request $request, string $campaign): RedirectResponse
+    {
+        return $this->transition($request, $campaign, 'start', 'inventory.manage',
+            'campaign.started', 'Campagne démarrée. Les agents peuvent relever les biens.');
+    }
+
+    /**
+     * Clôture une campagne en cours : les écarts « manquant » sont
+     * générés par le service pour les biens non scannés.
+     */
+    public function close(Request $request, string $campaign): RedirectResponse
+    {
+        return $this->transition($request, $campaign, 'close', 'inventory.manage',
+            'campaign.closed', 'Campagne clôturée.');
+    }
+
+    /**
+     * Valide définitivement une campagne terminée
+     * (permission inventory.validate).
+     */
+    public function validate(Request $request, string $campaign): RedirectResponse
+    {
+        return $this->transition($request, $campaign, 'validate', 'inventory.validate',
+            'campaign.validated', 'Campagne validée et clôturée définitivement.');
+    }
+
+    // ------------------------------------------------------------------
+
+    /**
+     * Transition de cycle de vie : permission dédiée, endpoint
+     * /{action} du service, audit de l'action.
+     */
+    private function transition(Request $request, string $campaign, string $action, string $permission, string $auditAction, string $fallback): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission($permission), 403);
+        abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $campaign), 404);
+
+        $result = $this->gateway->post($request->user(), $request, "/api/campaigns/{$campaign}/{$action}");
+
+        AuditLogger::log($auditAction, $request->user(), 'InventoryCampaign', $campaign,
+            null, ['ok' => $result['ok'], 'status' => $result['status']], $request);
+
+        if (! $result['ok']) {
+            return back()->withErrors([
+                'campagne' => $this->message($result, 'Action impossible sur cette campagne.'),
+            ]);
+        }
+
+        return redirect()
+            ->route('inventaire.show', $campaign)
+            ->with('succes', $result['data']['message'] ?? $fallback);
+    }
+
+    /**
+     * Message d'erreur explicite, sans détail technique interne.
+     */
+    private function message(array $result, string $fallback): string
+    {
+        if ($result['status'] === 403) {
+            return 'Votre compte ne dispose pas de la permission nécessaire pour cette action.';
+        }
+        if ($result['status'] === 404) {
+            return 'Campagne introuvable ou déjà clôturée.';
+        }
+        if ($result['status'] === 422) {
+            return 'Action refusée : '.($result['message'] !== '' ? $result['message'] : 'état de campagne incompatible.');
+        }
+
+        return $result['message'] !== '' ? $result['message'] : $fallback;
     }
 }

@@ -3,7 +3,7 @@
 @section('titre', 'Patrimoine')
 @section('fil-ariane', 'Patrimoine')
 @section('titre-page', 'Biens du patrimoine')
-@section('sous-titre', 'Consultation en lecture seule — données issues du service patrimoine.')
+@section('sous-titre', 'Registre des biens — création et modification selon vos permissions.')
 
 @section('content')
 
@@ -23,6 +23,9 @@
     <button type="submit">Rechercher</button>
     @if($search !== '')
         <a href="/patrimoine" class="btn-logout" style="text-decoration:none; display:inline-flex; align-items:center;">Effacer</a>
+    @endif
+    @if(auth()->user()?->hasPermission('assets.create'))
+        <a href="/patrimoine/creer" class="btn" style="margin-left:auto">+ Nouveau bien</a>
     @endif
 </form>
 

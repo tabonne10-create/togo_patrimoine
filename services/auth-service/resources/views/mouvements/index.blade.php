@@ -3,7 +3,7 @@
 @section('titre', 'Mouvements')
 @section('fil-ariane', 'Mouvements')
 @section('titre-page', 'Mouvements patrimoniaux')
-@section('sous-titre', 'Consultation en lecture seule — affectations, transferts, réparations et sorties.')
+@section('sous-titre', 'Affectations, transferts, réparations et sorties — création et validation selon vos permissions.')
 
 @section('content')
 
@@ -32,6 +32,9 @@
     <input type="text" name="region" value="{{ $filters['region'] ?? '' }}" placeholder="Région" style="max-width:140px;padding:.6rem .9rem;border:1px solid var(--bordure);border-radius:8px;font-family:inherit">
     <button type="submit">Filtrer</button>
     <a href="/mouvements" class="btn-logout" style="text-decoration:none; display:inline-flex; align-items:center;">Effacer</a>
+    @if(auth()->user()?->hasPermission('movements.create'))
+        <a href="/mouvements/creer" class="btn" style="margin-left:auto">+ Nouveau mouvement</a>
+    @endif
 </form>
 
 <div class="carte" style="padding:0; overflow-x:auto;">

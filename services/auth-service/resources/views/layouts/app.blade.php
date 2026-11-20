@@ -261,6 +261,64 @@
         .retour { display: inline-block; margin-bottom: 1rem; color: var(--vert); text-decoration: none; font-size: .88rem; font-weight: 600; }
         .retour:hover { text-decoration: underline; }
 
+        /* ---------- Formulaires ---------- */
+        .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .9rem 1.2rem; }
+        .form .pleine { grid-column: 1 / -1; }
+        .form label, .form .lbl {
+            display: block;
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--texte);
+            margin-bottom: .25rem;
+        }
+        .form label .optionnel { font-weight: 400; color: var(--gris); }
+        .form input[type="text"], .form input[type="email"], .form input[type="password"],
+        .form input[type="number"], .form input[type="date"], .form input[type="file"],
+        .form input[type="search"], .form select, .form textarea {
+            width: 100%;
+            padding: .55rem .75rem;
+            border: 1px solid var(--bordure);
+            border-radius: 8px;
+            font-size: .9rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--texte);
+        }
+        .form input:focus, .form select:focus, .form textarea:focus {
+            outline: 2px solid var(--vert); outline-offset: -1px; border-color: var(--vert);
+        }
+        .form textarea { min-height: 90px; resize: vertical; }
+        .form .aide-champ { font-size: .76rem; color: var(--gris); margin-top: .25rem; }
+        .form .erreur-champ { font-size: .78rem; color: #991B1B; margin-top: .25rem; }
+        .btn {
+            display: inline-block;
+            background: var(--vert);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: .6rem 1.2rem;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--vert-sombre); }
+        .btn:disabled { opacity: .6; cursor: wait; }
+        .btn.secondaire {
+            background: #fff;
+            color: var(--vert);
+            border: 1px solid var(--bordure);
+        }
+        .btn.secondaire:hover { border-color: var(--vert); background: #EAF4F0; }
+        .btn.danger { background: #fff; color: #991B1B; border: 1px solid #FECACA; }
+        .btn.danger:hover { background: #FEF2F2; }
+        .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+        .actions form { display: inline; margin: 0; }
+        .alerte.succes { background: #EAF4F0; border-color: #CBE3DA; color: var(--vert-sombre); }
+        .liste-erreurs { margin: 0 0 1rem; padding: .8rem 1rem .8rem 2rem; }
+        .liste-erreurs li { font-size: .85rem; margin: .15rem 0; }
+
         /* Domaines métier */
         .intro-section { color: var(--gris); max-width: 640px; }
         .grille-domaines { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; margin-top: 1.6rem; }
@@ -339,6 +397,21 @@
                 <h1>@yield('titre-page', 'Tableau de bord')</h1>
                 <p>@yield('sous-titre', '')</p>
             </div>
+            @if(session('succes'))
+                <div class="alerte succes">{{ session('succes') }}</div>
+            @endif
+            @if(session('erreur'))
+                <div class="alerte erreur">{{ session('erreur') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="alerte erreur liste-erreurs">
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @yield('content')
         </main>
     </div>

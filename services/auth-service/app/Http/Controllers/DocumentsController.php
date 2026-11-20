@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreDocumentRequest;
 use App\Services\AuditLogger;
 use App\Services\ServiceGateway;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -43,5 +45,73 @@ class DocumentsController extends Controller
         }, $filename, [
             'Content-Type' => $response->header('Content-Type') ?: 'application/octet-stream',
         ]);
+    }
+
+    /**
+     * Association d'un document à un bien : upload multipart proxyfié
+     * vers documents-service (permission documents.manage vérifiée
+     * côté serveur, fichier jamais exposé dans une URL publique).
+     */
+    public function store(StoreDocumentRequest $request): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('documents.manage'), 403);
+
+        $data = $request->validated();
+        $assetUuid = $data['asset_uuid'];
+        $file = $request->file('file');
+
+        // Le document est rattaché au bien via reference_type/reference_uuid
+        // (contrat documents-service) ; aucun chemin de stockage n'est manipulé.
+        $result = ServiceGateway::for('documents')->upload(
+            $request->user(), $request, '/api/documents',
+            [
+                'title' => $data['title'],
+                'type' => $data['type'],
+                'description' => $data['description'] ?? null,
+                'asset_uuid' => $assetUuid,
+                'reference_type' => 'asset',
+                'reference_uuid' => $assetUuid,
+                'expires_at' => $data['expires_at'] ?? null,
+            ],
+            $file
+        );
+
+        AuditLogger::log('document.upload', $request->user(), 'Document',
+            $result['ok'] ? ($result['data']['document']['id'] ?? null) : null,
+            null, [
+                'ok' => $result['ok'],
+                'title' => $data['title'],
+                'type' => $data['type'],
+                'asset_uuid' => $assetUuid,
+                'size' => $file->getSize(),
+            ], $request);
+
+        if (! $result['ok']) {
+            return back()->withInput()->withErrors([
+                'document' => $this->message($result, 'Envoi du document impossible.'),
+            ]);
+        }
+
+        return redirect()
+            ->route('patrimoine.show', $assetUuid)
+            ->with('succes', 'Document « '.$data['title'].' » associé au bien.');
+    }
+
+    /**
+     * Message d'erreur explicite, sans détail technique interne.
+     */
+    private function message(array $result, string $fallback): string
+    {
+        if ($result['status'] === 403) {
+            return 'Votre compte ne dispose pas de la permission nécessaire pour cette action.';
+        }
+        if ($result['status'] === 404) {
+            return 'Bien ou document introuvable.';
+        }
+        if ($result['status'] === 422) {
+            return 'Document refusé : '.($result['message'] !== '' ? $result['message'] : 'fichier ou champs invalides.');
+        }
+
+        return $result['message'] !== '' ? $result['message'] : $fallback;
     }
 }

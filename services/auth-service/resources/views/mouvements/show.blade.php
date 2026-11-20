@@ -22,6 +22,35 @@
     </div>
 @else
 
+@if(($canValidate ?? false) && ($movement['status'] ?? '') === 'en_attente')
+<div class="carte">
+    <h3>Décision</h3>
+    <p class="vide" style="margin-bottom:.8rem">Ce mouvement est en attente de validation.</p>
+    <form method="POST" action="/mouvements/{{ $movement['id'] }}/valider" class="form" style="margin-bottom:1rem">
+        @csrf
+        <div class="pleine">
+            <label for="comment_valider">Commentaire <span class="optionnel">(optionnel)</span></label>
+            <input type="text" id="comment_valider" name="comment" maxlength="2000" placeholder="Motif de la validation…">
+        </div>
+        <div class="pleine">
+            <button type="submit" class="btn">Valider le mouvement</button>
+        </div>
+    </form>
+    <form method="POST" action="/mouvements/{{ $movement['id'] }}/rejeter">
+        @csrf
+        <div class="form">
+            <div class="pleine">
+                <label for="comment_rejeter">Motif du rejet <span class="optionnel">(optionnel)</span></label>
+                <input type="text" id="comment_rejeter" name="comment" maxlength="2000" placeholder="Raison du rejet…">
+            </div>
+            <div class="pleine">
+                <button type="submit" class="btn danger">Rejeter le mouvement</button>
+            </div>
+        </div>
+    </form>
+</div>
+@endif
+
 <div class="carte">
     <h3>Opération</h3>
     <div class="grille-fiche">

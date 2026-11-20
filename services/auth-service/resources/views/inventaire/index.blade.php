@@ -3,7 +3,7 @@
 @section('titre', 'Inventaires')
 @section('fil-ariane', 'Inventaires')
 @section('titre-page', 'Campagnes d\'inventaire')
-@section('sous-titre', 'Consultation en lecture seule — campagnes, avancement et écarts.')
+@section('sous-titre', 'Campagnes, avancement et écarts — gestion du cycle de vie selon vos permissions.')
 
 @section('content')
 
@@ -31,6 +31,9 @@
     </select>
     <button type="submit">Filtrer</button>
     <a href="/inventaires" class="btn-logout" style="text-decoration:none; display:inline-flex; align-items:center;">Effacer</a>
+    @if(auth()->user()?->hasPermission('inventory.manage'))
+        <a href="/inventaires/creer" class="btn" style="margin-left:auto">+ Nouvelle campagne</a>
+    @endif
 </form>
 
 <div class="carte" style="padding:0; overflow-x:auto;">

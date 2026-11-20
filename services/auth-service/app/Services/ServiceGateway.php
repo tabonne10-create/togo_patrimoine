@@ -45,6 +45,71 @@ class ServiceGateway
     }
 
     /**
+     * PUT JSON sur l'API du service.
+     */
+    public function put(User $user, Request $request, string $path, array $body = []): array
+    {
+        return $this->call($user, $request, 'put', $path, $body);
+    }
+
+    /**
+     * PATCH JSON sur l'API du service.
+     */
+    public function patch(User $user, Request $request, string $path, array $body = []): array
+    {
+        return $this->call($user, $request, 'patch', $path, $body);
+    }
+
+    /**
+     * DELETE sur l'API du service.
+     */
+    public function delete(User $user, Request $request, string $path): array
+    {
+        return $this->call($user, $request, 'delete', $path);
+    }
+
+    /**
+     * Upload multipart (documents). Le fichier transite par le serveur
+     * de la passerelle : il n'apparaît jamais dans une URL publique.
+     */
+    public function upload(User $user, Request $request, string $path, array $fields, \Illuminate\Http\UploadedFile $file): array
+    {
+        $token = $this->tokens->tokenFor($user, $request);
+
+        if (! $token) {
+            return $this->error(401, 'Compte désactivé ou session invalide.');
+        }
+
+        $base = config("services.{$this->service}.url");
+        if (! $base) {
+            return $this->error(0, 'Service non configuré.');
+        }
+
+        $url = rtrim((string) $base, '/').$path;
+        $timeout = max((int) config("services.{$this->service}.timeout", 5), 30);
+
+        try {
+            $response = Http::withToken($token)
+                ->acceptJson()
+                ->timeout($timeout)
+                ->attach('file', $file->get(), $file->getClientOriginalName(), [
+                    'Content-Type' => $file->getClientMimeType() ?: 'application/octet-stream',
+                ])
+                ->post($url, $fields);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->error(0, 'Service métier injoignable.');
+        }
+
+        if ($response->successful()) {
+            return ['ok' => true, 'status' => $response->status(), 'data' => $response->json(), 'message' => ''];
+        }
+
+        return $this->error($response->status(), $response->json('message') ?? 'Erreur du service métier.');
+    }
+
+    /**
      * Téléchargement binaire (documents). Retourne la réponse HTTP brute
      * du service pour permettre le streaming ; le jeton reste côté serveur.
      */

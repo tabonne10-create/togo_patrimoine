@@ -41,24 +41,48 @@ Route::middleware(['auth', 'active'])->group(function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Consultation patrimoine (lecture seule, via patrimoine-service)
+    // Consultation patrimoine + écritures contrôlées (permissions dans les contrôleurs)
     Route::get('/patrimoine', [PatrimoineController::class, 'index'])->name('patrimoine.index');
+    Route::get('/patrimoine/creer', [PatrimoineController::class, 'create'])->name('patrimoine.create');
+    Route::post('/patrimoine', [PatrimoineController::class, 'store'])
+        ->middleware('throttle:30,1')->name('patrimoine.store');
+    Route::get('/patrimoine/{asset}/modifier', [PatrimoineController::class, 'edit'])->name('patrimoine.edit');
+    Route::match(['put', 'patch'], '/patrimoine/{asset}', [PatrimoineController::class, 'update'])
+        ->middleware('throttle:30,1')->name('patrimoine.update');
     Route::get('/patrimoine/{asset}', [PatrimoineController::class, 'show'])->name('patrimoine.show');
 
-    // Consultation mouvements (lecture seule, via mouvements-service)
+    // Consultation mouvements + écritures contrôlées
     Route::get('/mouvements', [MouvementsController::class, 'index'])->name('mouvements.index');
+    Route::get('/mouvements/creer', [MouvementsController::class, 'create'])->name('mouvements.create');
+    Route::post('/mouvements', [MouvementsController::class, 'store'])
+        ->middleware('throttle:30,1')->name('mouvements.store');
+    Route::post('/mouvements/{movement}/valider', [MouvementsController::class, 'validate'])
+        ->middleware('throttle:30,1')->name('mouvements.validate');
+    Route::post('/mouvements/{movement}/rejeter', [MouvementsController::class, 'reject'])
+        ->middleware('throttle:30,1')->name('mouvements.reject');
     Route::get('/mouvements/{movement}', [MouvementsController::class, 'show'])->name('mouvements.show');
 
-    // Consultation inventaires (lecture seule, via inventaire-service)
+    // Consultation inventaires + écritures contrôlées
     Route::get('/inventaires', [InventaireController::class, 'index'])->name('inventaire.index');
+    Route::get('/inventaires/creer', [InventaireController::class, 'create'])->name('inventaire.create');
+    Route::post('/inventaires', [InventaireController::class, 'store'])
+        ->middleware('throttle:30,1')->name('inventaire.store');
+    Route::post('/inventaires/{campaign}/demarrer', [InventaireController::class, 'start'])
+        ->middleware('throttle:30,1')->name('inventaire.start');
+    Route::post('/inventaires/{campaign}/cloturer', [InventaireController::class, 'close'])
+        ->middleware('throttle:30,1')->name('inventaire.close');
+    Route::post('/inventaires/{campaign}/valider', [InventaireController::class, 'validate'])
+        ->middleware('throttle:30,1')->name('inventaire.validate');
     Route::get('/inventaires/{campaign}', [InventaireController::class, 'show'])->name('inventaire.show');
 
     // Carte nationale opérationnelle (lecture seule, données réelles)
     Route::get('/carte', [CarteController::class, 'index'])->name('carte.index');
 
-    // Documents : téléchargement proxyfié (lecture seule, permissions du service)
+    // Documents : téléchargement proxyfié + association à un bien (upload)
     Route::get('/documents/{document}/telecharger', [DocumentsController::class, 'download'])
         ->name('documents.download');
+    Route::post('/documents', [DocumentsController::class, 'store'])
+        ->middleware('throttle:30,1')->name('documents.store');
 
     // Rapports agrégés (données réelles, permission reports.view)
     Route::get('/rapports', [RapportsController::class, 'index'])->name('rapports.index');
