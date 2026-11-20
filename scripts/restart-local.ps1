@@ -10,6 +10,16 @@
     ne tue aucun processus inconnu, n'affiche aucun secret.
 .NOTES
   Usage : powershell -ExecutionPolicy Bypass -File scripts\restart-local.ps1
+
+  Interface auth : http://127.0.0.1:8001 de préférence. Si le port 8001 est
+  occupé par un processus qui n'a pas pu être arrêté proprement, l'interface
+  bascule sur http://127.0.0.1:8011 et l'URL active est affichée à la fin.
+
+  Arrêt propre d'un ancien processus bloquant le port 8001 (à exécuter
+  SOI-MÊME dans un PowerShell administrateur, jamais par ce script) :
+    $pid8001 = (Get-NetTCPConnection -LocalPort 8001 -State Listen |
+        Select-Object -First 1 -ExpandProperty OwningProcess)
+    Stop-Process -Id $pid8001   # ou : taskkill /PID $pid8001 /F
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -24,18 +34,50 @@ $containers = @(
     @{ Name = 'togopatrim-db-documents';  Port = 15437 }
 )
 
-$services = @(
-    @{ Name = 'auth-web';       Dir = 'services\auth-service';      Port = 8001; Url = 'http://127.0.0.1:8001/login' },
-    @{ Name = 'auth-api';       Dir = 'services\auth-service';      Port = 8010; Url = 'http://127.0.0.1:8010/api/auth/me' },
-    @{ Name = 'patrimoine';     Dir = 'services\patrimoine-service'; Port = 8002; Url = 'http://127.0.0.1:8002/api/assets' },
-    @{ Name = 'inventaire';     Dir = 'services\inventaire-service'; Port = 8003; Url = 'http://127.0.0.1:8003/api/campaigns' },
-    @{ Name = 'mouvements';     Dir = 'services\mouvements-service'; Port = 8004; Url = 'http://127.0.0.1:8004/api/movements' }
-)
-
 function Write-Step($msg) { Write-Host "`n== $msg ==" -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host "  OK  $msg" -ForegroundColor Green }
 function Write-Warn2($msg){ Write-Host "  !   $msg" -ForegroundColor Yellow }
 function Write-Bad($msg)  { Write-Host "  ERR $msg" -ForegroundColor Red }
+
+# Teste si une URL repond (2xx/3xx ou erreur HTTP < 500 = service vivant).
+function Test-ServiceUrl([string]$url) {
+    try {
+        $ProgressPreference = 'SilentlyContinue'
+        Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 6 | Out-Null
+        return $true
+    } catch {
+        $resp = $_.Exception.Response
+        if ($resp -and [int]$resp.StatusCode -lt 500) { return $true }
+        return $false
+    }
+}
+
+# ---------- 0b. Port de l'interface auth ----------
+# 8001 si libre ou déjà fonctionnel ; 8011 si 8001 est squatté par un
+# processus figé (écoute sans répondre). Ce script ne tue rien :
+# le processus squatteur doit être arrêté manuellement (voir en-tête).
+$authWebPort = 8001
+$authWebUrl  = 'http://127.0.0.1:8001/login'
+$authFallback = $false
+if (-not (Test-ServiceUrl $authWebUrl)) {
+    $squatter = Get-NetTCPConnection -LocalPort 8001 -State Listen -ErrorAction SilentlyContinue
+    if ($squatter) {
+        $authWebPort = 8011
+        $authWebUrl  = 'http://127.0.0.1:8011/login'
+        $authFallback = $true
+        Write-Warn2 "Port 8001 occupe par un processus qui ne repond pas (PID $($squatter[0].OwningProcess)) — interface basculee sur 8011"
+        Write-Warn2 "Pour liberer 8001 : Stop-Process -Id $($squatter[0].OwningProcess) dans un PowerShell administrateur"
+    }
+}
+
+$services = @(
+    @{ Name = 'auth-web';       Dir = 'services\auth-service';      Port = $authWebPort; Url = $authWebUrl },
+    @{ Name = 'auth-api';       Dir = 'services\auth-service';      Port = 8010; Url = 'http://127.0.0.1:8010/api/auth/me' },
+    @{ Name = 'patrimoine';     Dir = 'services\patrimoine-service'; Port = 8002; Url = 'http://127.0.0.1:8002/api/assets' },
+    @{ Name = 'inventaire';     Dir = 'services\inventaire-service'; Port = 8003; Url = 'http://127.0.0.1:8003/api/campaigns' },
+    @{ Name = 'mouvements';     Dir = 'services\mouvements-service'; Port = 8004; Url = 'http://127.0.0.1:8004/api/movements' },
+    @{ Name = 'documents';      Dir = 'services\documents-service';  Port = 8005; Url = 'http://127.0.0.1:8005/api/documents' }
+)
 
 # ---------- 1. Docker ----------
 Write-Step 'Docker'
@@ -128,6 +170,10 @@ foreach ($c in $containers) {
 }
 
 Write-Step 'Resultat'
-if ($fail -eq 0) { Write-Ok 'Tous les services repondent. Interface : http://127.0.0.1:8001' }
+$interfaceUrl = ($services | Where-Object { $_.Name -eq 'auth-web' }).Url -replace '/login$', ''
+if ($fail -eq 0) { Write-Ok "Tous les services repondent. Interface : $interfaceUrl" }
 else { Write-Warn2 "$fail verification(s) en echec — voir messages ci-dessus" }
+if ($authFallback) {
+    Write-Warn2 "URL active de l'interface : $interfaceUrl (port 8001 occupe — voir en-tete du script pour la commande d'arret)"
+}
 exit $fail
