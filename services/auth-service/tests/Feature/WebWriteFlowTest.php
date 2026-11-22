@@ -364,6 +364,62 @@ class WebWriteFlowTest extends TestCase
         ]);
     }
 
+    public function test_campaign_item_is_added_and_audited(): void
+    {
+        $this->seedRoles();
+        $comptable = $this->makeUser('comptable_matieres'); // inventory.manage
+
+        Http::fake([
+            '*/api/campaigns/'.self::CAMPAIGN_UUID.'/items' => Http::response([
+                'message' => 'Bien ajouté à la campagne.',
+                'item' => ['id' => 'item-1', 'asset_uuid' => self::ASSET_UUID, 'status' => 'en_attente'],
+            ], 201),
+        ]);
+
+        $this->actingAs($comptable)->post('/inventaires/'.self::CAMPAIGN_UUID.'/items', [
+            'asset_uuid' => self::ASSET_UUID,
+            'expected_service' => 'Direction des finances',
+            'notes' => 'Ajout de test',
+        ])->assertRedirect('/inventaires/'.self::CAMPAIGN_UUID);
+
+        Http::assertSent(fn ($r) => $r->method() === 'POST'
+            && str_ends_with($r->url(), '/api/campaigns/'.self::CAMPAIGN_UUID.'/items')
+            && $r['asset_uuid'] === self::ASSET_UUID
+            && $r['expected_service'] === 'Direction des finances');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $comptable->id,
+            'action' => 'campaign.item.added',
+            'entity_id' => self::CAMPAIGN_UUID,
+        ]);
+    }
+
+    public function test_campaign_item_requires_valid_uuid(): void
+    {
+        $this->seedRoles();
+        $comptable = $this->makeUser('comptable_matieres');
+
+        Http::fake();
+        $this->actingAs($comptable)->post('/inventaires/'.self::CAMPAIGN_UUID.'/items', [
+            'asset_uuid' => 'pas-un-uuid',
+        ])->assertSessionHasErrors('asset_uuid');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_agent_cannot_add_campaign_item(): void
+    {
+        $this->seedRoles();
+        $agent = $this->makeUser('agent_inventaire'); // inventory.scan seulement
+
+        Http::fake();
+        $this->actingAs($agent)->post('/inventaires/'.self::CAMPAIGN_UUID.'/items', [
+            'asset_uuid' => self::ASSET_UUID,
+        ])->assertForbidden();
+
+        Http::assertNothingSent();
+    }
+
     public function test_agent_cannot_create_campaign(): void
     {
         $this->seedRoles();

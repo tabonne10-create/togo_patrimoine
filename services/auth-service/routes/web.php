@@ -67,6 +67,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/inventaires/creer', [InventaireController::class, 'create'])->name('inventaire.create');
     Route::post('/inventaires', [InventaireController::class, 'store'])
         ->middleware('throttle:30,1')->name('inventaire.store');
+    Route::post('/inventaires/{campaign}/items', [InventaireController::class, 'storeItem'])
+        ->middleware('throttle:30,1')->name('inventaire.items.store');
     Route::post('/inventaires/{campaign}/demarrer', [InventaireController::class, 'start'])
         ->middleware('throttle:30,1')->name('inventaire.start');
     Route::post('/inventaires/{campaign}/cloturer', [InventaireController::class, 'close'])

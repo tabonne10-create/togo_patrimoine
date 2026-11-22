@@ -49,6 +49,43 @@
 </div>
 @endif
 
+@if($campagneStatut === 'brouillon' && ($canManage ?? false))
+<div class="carte">
+    <h3>Ajouter un bien à la campagne</h3>
+    <form method="POST" action="/inventaires/{{ $campaign['id'] }}/items">
+        @csrf
+        <div class="form">
+            <div class="pleine">
+                <label for="asset_uuid">Bien *</label>
+                <select id="asset_uuid" name="asset_uuid" required>
+                    <option value="">— Choisir un bien —</option>
+                    @foreach($assets as $a)
+                        <option value="{{ $a['id'] ?? '' }}" @selected(old('asset_uuid') === ($a['id'] ?? ''))>
+                            {{ $a['reference'] ?? '—' }} — {{ $a['name'] ?? 'Bien' }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('asset_uuid')<div class="erreur-champ">{{ $message }}</div>@enderror
+            </div>
+            <div>
+                <label for="expected_service">Service attendu <span class="optionnel">(optionnel)</span></label>
+                <input type="text" id="expected_service" name="expected_service" maxlength="255" value="{{ old('expected_service') }}">
+                @error('expected_service')<div class="erreur-champ">{{ $message }}</div>@enderror
+            </div>
+            <div class="pleine">
+                <label for="notes">Notes <span class="optionnel">(optionnel)</span></label>
+                <textarea id="notes" name="notes" maxlength="2000">{{ old('notes') }}</textarea>
+                @error('notes')<div class="erreur-champ">{{ $message }}</div>@enderror
+            </div>
+        </div>
+        @error('item')<div class="alerte erreur">{{ $message }}</div>@enderror
+        <div class="actions">
+            <button type="submit" class="btn">Ajouter le bien</button>
+        </div>
+    </form>
+</div>
+@endif
+
 <div class="carte">
     <h3>Campagne</h3>
     <div class="grille-fiche">

@@ -19,9 +19,12 @@ class InventaireController extends Controller
 {
     private ServiceGateway $gateway;
 
+    private ServiceGateway $patrimoine;
+
     public function __construct()
     {
         $this->gateway = ServiceGateway::for('inventaire');
+        $this->patrimoine = ServiceGateway::for('patrimoine');
     }
 
     /**
@@ -60,13 +63,27 @@ class InventaireController extends Controller
             'per_page' => 100,
         ]);
 
+        $canManage = $request->user()->hasPermission('inventory.manage');
+        $canValidate = $request->user()->hasPermission('inventory.validate');
+        $isBrouillon = ($result['ok'] ? ($result['data']['campaign']['status'] ?? $result['data']['status'] ?? null) : null) === 'brouillon';
+
+        // Biens proposables à la campagne (uniquement si ajout possible).
+        $assets = [];
+        if ($canManage && $isBrouillon) {
+            $assetsResult = $this->patrimoine->get($request->user(), $request, '/api/assets', [
+                'per_page' => 200,
+            ]);
+            $assets = $assetsResult['ok'] ? ($assetsResult['data']['data'] ?? $assetsResult['data'] ?? []) : [];
+        }
+
         return view('inventaire.show', [
             'result' => $result,
             'campaign' => $result['ok'] ? ($result['data']['campaign'] ?? $result['data'] ?? null) : null,
             'itemsResult' => $itemsResult,
             'items' => $itemsResult['ok'] ? ($itemsResult['data']['data'] ?? $itemsResult['data'] ?? []) : [],
-            'canManage' => $request->user()->hasPermission('inventory.manage'),
-            'canValidate' => $request->user()->hasPermission('inventory.validate'),
+            'assets' => $assets,
+            'canManage' => $canManage,
+            'canValidate' => $canValidate,
         ]);
     }
 
@@ -140,6 +157,37 @@ class InventaireController extends Controller
     {
         return $this->transition($request, $campaign, 'validate', 'inventory.validate',
             'campaign.validated', 'Campagne validée et clôturée définitivement.');
+    }
+
+    /**
+     * Ajoute un bien existant à une campagne en brouillon
+     * (permission inventory.manage, vérifiée aussi côté service).
+     */
+    public function storeItem(Request $request, string $campaign): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('inventory.manage'), 403);
+        abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $campaign), 404);
+
+        $data = $request->validate([
+            'asset_uuid' => ['required', 'uuid'],
+            'expected_service' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $result = $this->gateway->post($request->user(), $request, "/api/campaigns/{$campaign}/items", $data);
+
+        AuditLogger::log('campaign.item.added', $request->user(), 'InventoryCampaign', $campaign,
+            null, ['ok' => $result['ok'], 'asset_uuid' => $data['asset_uuid']], $request);
+
+        if (! $result['ok']) {
+            return back()->withInput()->withErrors([
+                'item' => $this->message($result, 'Ajout du bien à la campagne impossible.'),
+            ]);
+        }
+
+        return redirect()
+            ->route('inventaire.show', $campaign)
+            ->with('succes', 'Bien ajouté à la campagne.');
     }
 
     // ------------------------------------------------------------------
