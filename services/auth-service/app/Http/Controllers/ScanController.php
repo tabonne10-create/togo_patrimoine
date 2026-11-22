@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\AuditLogger;
+use App\Services\NotificationService;
 use App\Services\ServiceGateway;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -103,6 +104,17 @@ class ScanController extends Controller
 
         AuditLogger::log('scan.anomalie', $request->user(), 'InventoryDiscrepancy', null,
             null, ['campaign_id' => $campaignId, 'asset_uuid' => $assetUuid, 'type' => $type, 'ok' => $result['ok']], $request);
+
+        if ($result['ok']) {
+            app(NotificationService::class)->notify(
+                ['inventory.manage'],
+                'scan.anomalie',
+                'Écart signalé dans une campagne d\'inventaire',
+                "Type d'écart : {$type}.",
+                '/inventaires/'.$campaignId,
+                $request->user()
+            );
+        }
 
         return $this->result($request, null, null, [
             'anomalie' => $result,

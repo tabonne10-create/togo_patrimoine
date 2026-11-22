@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDocumentRequest;
+use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\NotificationService;
 use App\Services\ServiceGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,9 +94,37 @@ class DocumentsController extends Controller
             ]);
         }
 
+        $this->notifyDocumentUpload($request, $assetUuid, $data['title']);
+
         return redirect()
             ->route('patrimoine.show', $assetUuid)
             ->with('succes', 'Document « '.$data['title'].' » associé au bien.');
+    }
+
+    /**
+     * Notification : ciblée sur le responsable du bien si son uuid
+     * est identifiable ; sinon groupe assets.update (hors auteur).
+     */
+    private function notifyDocumentUpload(Request $request, string $assetUuid, string $title): void
+    {
+        $notifications = app(NotificationService::class);
+        $body = "Document « {$title} » associé au bien.";
+        $link = '/patrimoine/'.$assetUuid;
+
+        $asset = ServiceGateway::for('patrimoine')->get(
+            $request->user(), $request, '/api/assets/'.$assetUuid
+        );
+        $responsibleId = $asset['ok'] ? ($asset['data']['asset']['responsible_user_uuid'] ?? $asset['data']['responsible_user_uuid'] ?? null) : null;
+        $responsible = $responsibleId ? User::find($responsibleId) : null;
+
+        if ($responsible && $responsible->is_active && $responsible->id !== $request->user()->id) {
+            $notifications->notifyUser($responsible, 'document.upload', 'Nouveau document sur votre bien', $body, $link);
+
+            return;
+        }
+
+        $notifications->notify(['assets.update'], 'document.upload',
+            'Nouveau document associé à un bien', $body, $link, $request->user());
     }
 
     /**

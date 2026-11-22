@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCampaignRequest;
 use App\Services\AuditLogger;
+use App\Services\NotificationService;
 use App\Services\ServiceGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,10 +22,13 @@ class InventaireController extends Controller
 
     private ServiceGateway $patrimoine;
 
+    private NotificationService $notifications;
+
     public function __construct()
     {
         $this->gateway = ServiceGateway::for('inventaire');
         $this->patrimoine = ServiceGateway::for('patrimoine');
+        $this->notifications = app(NotificationService::class);
     }
 
     /**
@@ -125,6 +129,16 @@ class InventaireController extends Controller
             ]);
         }
 
+        $campName = $result['data']['campaign']['name'] ?? $data['name'];
+        $this->notifications->notify(
+            ['inventory.manage'],
+            'campaign.created',
+            'Nouvelle campagne d\'inventaire créée',
+            "Campagne « {$campName} » créée (brouillon).",
+            '/inventaires/'.$campaignId,
+            $request->user()
+        );
+
         return redirect()
             ->route('inventaire.show', $campaignId)
             ->with('succes', 'Campagne « '.($result['data']['campaign']['name'] ?? $data['name']).' » créée (brouillon).');
@@ -136,7 +150,9 @@ class InventaireController extends Controller
     public function start(Request $request, string $campaign): RedirectResponse
     {
         return $this->transition($request, $campaign, 'start', 'inventory.manage',
-            'campaign.started', 'Campagne démarrée. Les agents peuvent relever les biens.');
+            'campaign.started', 'Campagne démarrée. Les agents peuvent relever les biens.',
+            ['inventory.scan'], 'campaign.started', 'Campagne d\'inventaire démarrée',
+            'Une campagne est ouverte : vous pouvez enregistrer des relevés.');
     }
 
     /**
@@ -145,8 +161,11 @@ class InventaireController extends Controller
      */
     public function close(Request $request, string $campaign): RedirectResponse
     {
+        // Notification unique agrégée (jamais une par écart).
         return $this->transition($request, $campaign, 'close', 'inventory.manage',
-            'campaign.closed', 'Campagne clôturée.');
+            'campaign.closed', 'Campagne clôturée.',
+            ['inventory.manage', 'inventory.validate'], 'campaign.closed', 'Campagne d\'inventaire clôturée',
+            'La campagne est clôturée et les écarts ont été générés.');
     }
 
     /**
@@ -156,7 +175,9 @@ class InventaireController extends Controller
     public function validate(Request $request, string $campaign): RedirectResponse
     {
         return $this->transition($request, $campaign, 'validate', 'inventory.validate',
-            'campaign.validated', 'Campagne validée et clôturée définitivement.');
+            'campaign.validated', 'Campagne validée et clôturée définitivement.',
+            ['inventory.manage'], 'campaign.validated', 'Campagne d\'inventaire validée',
+            'La campagne a été validée définitivement.');
     }
 
     /**
@@ -196,7 +217,7 @@ class InventaireController extends Controller
      * Transition de cycle de vie : permission dédiée, endpoint
      * /{action} du service, audit de l'action.
      */
-    private function transition(Request $request, string $campaign, string $action, string $permission, string $auditAction, string $fallback): RedirectResponse
+    private function transition(Request $request, string $campaign, string $action, string $permission, string $auditAction, string $fallback, ?array $notifyPermissions = null, ?string $notifyType = null, ?string $notifyTitle = null, ?string $notifyBody = null): RedirectResponse
     {
         abort_unless($request->user()->hasPermission($permission), 403);
         abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $campaign), 404);
@@ -210,6 +231,17 @@ class InventaireController extends Controller
             return back()->withErrors([
                 'campagne' => $this->message($result, 'Action impossible sur cette campagne.'),
             ]);
+        }
+
+        if ($notifyPermissions && $notifyType && $notifyTitle) {
+            $this->notifications->notify(
+                $notifyPermissions,
+                $notifyType,
+                $notifyTitle,
+                $notifyBody,
+                '/inventaires/'.$campaign,
+                $request->user()
+            );
         }
 
         return redirect()

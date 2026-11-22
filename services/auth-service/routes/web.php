@@ -7,6 +7,7 @@ use App\Http\Controllers\DocumentsController;
 use App\Http\Controllers\DomainesController;
 use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\MouvementsController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PatrimoineController;
 use App\Http\Controllers\RapportsController;
 use App\Http\Controllers\ScanController;
@@ -76,6 +77,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/inventaires/{campaign}/valider', [InventaireController::class, 'validate'])
         ->middleware('throttle:30,1')->name('inventaire.validate');
     Route::get('/inventaires/{campaign}', [InventaireController::class, 'show'])->name('inventaire.show');
+
+    // Notifications internes (permission notifications.view)
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/lu', [NotificationController::class, 'markRead'])
+        ->middleware('throttle:60,1')->name('notifications.read');
+    Route::post('/notifications/tout-lu', [NotificationController::class, 'markAllRead'])
+        ->middleware('throttle:30,1')->name('notifications.readAll');
 
     // Carte nationale opérationnelle (lecture seule, données réelles)
     Route::get('/carte', [CarteController::class, 'index'])->name('carte.index');

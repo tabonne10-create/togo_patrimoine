@@ -101,6 +101,13 @@
         .topbar .fil-ariane { font-size: .85rem; color: var(--gris); }
         .topbar .fil-ariane strong { color: var(--texte); font-weight: 600; }
         .topbar .spacer { flex: 1; }
+        .cloche { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; color: var(--vert-sombre); text-decoration: none; }
+        .cloche:hover { background: #EAF4F0; }
+        .cloche-badge {
+            position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px;
+            border-radius: 9px; background: #DC2626; color: #fff; font-size: .68rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
         .utilisateur {
             display: flex;
             align-items: center;
@@ -378,6 +385,15 @@
         <header class="topbar">
             <div class="fil-ariane">@yield('fil-ariane', 'Espace de gestion')</div>
             <div class="spacer"></div>
+            @if($u && $u->hasPermission('notifications.view'))
+            @php($unreadNotifications = $u->notifications()->whereNull('read_at')->count())
+            <a class="cloche" href="/notifications" title="Notifications" aria-label="Notifications">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                @if($unreadNotifications > 0)
+                    <span class="cloche-badge">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
+                @endif
+            </a>
+            @endif
             @if($u)
             <div class="utilisateur">
                 <div class="avatar">{{ strtoupper(mb_substr($u->first_name ?? 'U', 0, 1)) }}</div>

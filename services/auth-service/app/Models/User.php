@@ -56,6 +56,15 @@ class User extends Authenticatable
     }
 
     /**
+     * Notifications internes adressées à cet utilisateur
+     * (fan-out : une ligne par destinataire, read_at personnel).
+     */
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    /**
      * Vérifie si l'utilisateur possède un rôle donné.
      */
     public function hasRole(string $role): bool

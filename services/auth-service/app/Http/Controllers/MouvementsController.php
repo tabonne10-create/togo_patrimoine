@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMovementRequest;
+use App\Models\User;
 use App\Services\AuditLogger;
+use App\Services\NotificationService;
 use App\Services\ServiceGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +21,12 @@ class MouvementsController extends Controller
 {
     private ServiceGateway $gateway;
 
+    private NotificationService $notifications;
+
     public function __construct()
     {
         $this->gateway = ServiceGateway::for('mouvements');
+        $this->notifications = app(NotificationService::class);
     }
 
     /**
@@ -121,6 +126,15 @@ class MouvementsController extends Controller
             ]);
         }
 
+        $this->notifications->notify(
+            ['movements.validate'],
+            'movement.created',
+            'Nouveau mouvement en attente de validation',
+            "Opération : {$operation} — bien « {$code} ».",
+            '/mouvements/'.$movementId,
+            $request->user()
+        );
+
         return redirect()
             ->route('mouvements.show', $movementId)
             ->with('succes', $result['data']['message'] ?? 'Mouvement créé et en attente de validation.');
@@ -210,6 +224,20 @@ class MouvementsController extends Controller
             return back()->withErrors([
                 'mouvement' => $this->message($result, 'Action impossible sur ce mouvement.'),
             ]);
+        }
+
+        // Notification ciblée à l'auteur du mouvement
+        // (requested_by = uuid du compte auth, via /api/auth/me).
+        $authorId = $result['data']['movement']['requested_by'] ?? null;
+        $author = $authorId ? User::find($authorId) : null;
+        if ($author && $author->id !== $request->user()->id) {
+            $this->notifications->notifyUser(
+                $author,
+                $action === 'validate' ? 'movement.validated' : 'movement.rejected',
+                $action === 'validate' ? 'Votre mouvement a été validé' : 'Votre mouvement a été rejeté',
+                $comment !== '' ? "Commentaire : {$comment}" : null,
+                '/mouvements/'.$movement
+            );
         }
 
         return redirect()
