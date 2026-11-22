@@ -85,9 +85,25 @@
     @endif
 </div>
 
+@if($canExport)
+<div class="carte" style="margin-bottom:16px">
+    <h3 style="font-size:1rem">Exports</h3>
+    <p class="vide" style="font-size:.85rem;margin-bottom:10px">
+        Génération à la volée — aucun fichier n'est conservé sur le serveur.
+        Le PDF est limité à 500 lignes ; utilisez Excel pour les volumes importants.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <a class="btn" href="{{ route('exports.biens', ['format' => 'xlsx']) }}">Biens — Excel</a>
+        <a class="btn" href="{{ route('exports.biens', ['format' => 'pdf']) }}">Biens — PDF</a>
+        <a class="btn" href="{{ route('exports.mouvements', ['format' => 'xlsx']) }}">Mouvements — Excel</a>
+        <a class="btn" href="{{ route('exports.mouvements', ['format' => 'pdf']) }}">Mouvements — PDF</a>
+        <a class="btn" href="{{ route('exports.campagnes', ['format' => 'pdf']) }}">Campagnes + écarts — PDF</a>
+    </div>
+</div>
+@endif
+
 <div class="alerte info" style="font-size:.85rem">
     Rapport généré à partir des données en base à l'instant de la consultation.
-    @if($canExport)La permission d'export est accordée à votre compte ; l'export n'est pas encore implémenté dans cette version.@endif
     Aucun graphique n'est affiché sans donnée réelle.
 </div>
 

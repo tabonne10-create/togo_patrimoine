@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CarteController;
 use App\Http\Controllers\DocumentsController;
 use App\Http\Controllers\DomainesController;
+use App\Http\Controllers\ExportsController;
 use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\MouvementsController;
 use App\Http\Controllers\NotificationController;
@@ -96,6 +97,14 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Rapports agrégés (données réelles, permission reports.view)
     Route::get('/rapports', [RapportsController::class, 'index'])->name('rapports.index');
+
+    // Exports à la volée (permission reports.export, audit report.exported)
+    Route::get('/exports/biens', [ExportsController::class, 'biens'])
+        ->middleware('throttle:10,1')->name('exports.biens');
+    Route::get('/exports/mouvements', [ExportsController::class, 'mouvements'])
+        ->middleware('throttle:10,1')->name('exports.mouvements');
+    Route::get('/exports/campagnes', [ExportsController::class, 'campagnes'])
+        ->middleware('throttle:10,1')->name('exports.campagnes');
 
     // Domaines métier couverts par la plateforme
     Route::get('/domaines', [DomainesController::class, 'index'])->name('domaines.index');
