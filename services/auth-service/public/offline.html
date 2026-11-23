@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mode hors ligne — TogoPatrim</title>
+<style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F4F6F8; color: #1f2937;
+           display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+    .carte { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 2rem;
+             max-width: 420px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .icone { color: #0f766e; margin-bottom: 1rem; }
+    h1 { font-size: 1.2rem; color: #0f766e; margin: 0 0 .6rem; }
+    p { font-size: .9rem; color: #4b5563; line-height: 1.5; }
+    button { margin-top: 1.2rem; background: #0f766e; color: #fff; border: 0; border-radius: 6px;
+             padding: .6rem 1.2rem; font-size: .9rem; cursor: pointer; }
+    button:hover { background: #115e59; }
+</style>
+</head>
+<body>
+<div class="carte">
+    <svg class="icone" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    <h1>Mode hors ligne</h1>
+    <p>Cette page n'a pas encore été consultée pendant que vous étiez connecté.
+       Seules les pages déjà visitées sont disponibles hors ligne.</p>
+    <button onclick="location.reload()">Réessayer</button>
+</div>
+</body>
+</html>

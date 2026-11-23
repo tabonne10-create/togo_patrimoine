@@ -342,8 +342,19 @@
             .contenu { padding: 1rem; }
         }
     </style>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#0f766e">
+    <style>
+        #banniere-offline {
+            display: none; position: sticky; top: 0; z-index: 50;
+            background: #fffbeb; color: #92400e; border-bottom: 1px solid #fbbf24;
+            padding: .5rem 1rem; font-size: .85rem; text-align: center;
+        }
+        #banniere-offline.visible { display: block; }
+    </style>
 </head>
 <body>
+<div id="banniere-offline">Mode hors ligne — les données affichées sont celles de votre dernière connexion.</div>
 @php($u = auth()->user())
 @php($u = $u ? $u->loadMissing('roles') : null)
 <div class="layout">
@@ -432,5 +443,37 @@
         </main>
     </div>
 </div>
+<script>
+(function () {
+    var banner = document.getElementById('banniere-offline');
+    function syncBanner() { banner.classList.toggle('visible', !navigator.onLine); }
+    window.addEventListener('online', syncBanner);
+    window.addEventListener('offline', syncBanner);
+    syncBanner();
+
+    // À la déconnexion : purge des caches de session côté SW.
+    document.querySelectorAll('form[action="/logout"]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'LOGOUT' });
+            }
+        });
+    });
+
+    // Service worker : enregistrement unique, session transmise par message.
+    if ('serviceWorker' in navigator) {
+        var sessionId = @json(session()->getId());
+        navigator.serviceWorker.register('/sw.js').then(function () {
+            function sendSession() {
+                if (navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({ type: 'SET_SESSION', sessionId: sessionId });
+                }
+            }
+            if (navigator.serviceWorker.controller) { sendSession(); }
+            navigator.serviceWorker.addEventListener('controllerchange', sendSession);
+        }).catch(function () { /* SW indisponible : l'app reste utilisable en ligne */ });
+    }
+})();
+</script>
 </body>
 </html>
