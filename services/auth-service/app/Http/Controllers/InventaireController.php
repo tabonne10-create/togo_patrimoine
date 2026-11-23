@@ -165,7 +165,7 @@ class InventaireController extends Controller
         return $this->transition($request, $campaign, 'close', 'inventory.manage',
             'campaign.closed', 'Campagne clôturée.',
             ['inventory.manage', 'inventory.validate'], 'campaign.closed', 'Campagne d\'inventaire clôturée',
-            'La campagne est clôturée et les écarts ont été générés.');
+            'La campagne est clôturée et les écarts ont été générés.', true);
     }
 
     /**
@@ -217,7 +217,7 @@ class InventaireController extends Controller
      * Transition de cycle de vie : permission dédiée, endpoint
      * /{action} du service, audit de l'action.
      */
-    private function transition(Request $request, string $campaign, string $action, string $permission, string $auditAction, string $fallback, ?array $notifyPermissions = null, ?string $notifyType = null, ?string $notifyTitle = null, ?string $notifyBody = null): RedirectResponse
+    private function transition(Request $request, string $campaign, string $action, string $permission, string $auditAction, string $fallback, ?array $notifyPermissions = null, ?string $notifyType = null, ?string $notifyTitle = null, ?string $notifyBody = null, bool $notifyEmail = false): RedirectResponse
     {
         abort_unless($request->user()->hasPermission($permission), 403);
         abort_unless(preg_match('/^[0-9a-f-]{36}$/i', $campaign), 404);
@@ -240,7 +240,8 @@ class InventaireController extends Controller
                 $notifyTitle,
                 $notifyBody,
                 '/inventaires/'.$campaign,
-                $request->user()
+                $request->user(),
+                $notifyEmail
             );
         }
 

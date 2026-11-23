@@ -112,7 +112,8 @@ class ScanController extends Controller
                 'Écart signalé dans une campagne d\'inventaire',
                 "Type d'écart : {$type}.",
                 '/inventaires/'.$campaignId,
-                $request->user()
+                $request->user(),
+                true
             );
         }
 

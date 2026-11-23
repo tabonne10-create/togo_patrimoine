@@ -104,6 +104,19 @@ foreach ($c in $containers) {
     }
 }
 
+# ---------- 2b. Mailpit (capture SMTP dev, UI :8025) ----------
+Write-Step 'Mailpit (emails de test)'
+$mpState = docker inspect -f '{{.State.Status}}' togopatrim-mailpit 2>$null
+if ($mpState -eq 'running') {
+    Write-Ok 'togopatrim-mailpit deja actif (UI http://127.0.0.1:8025)'
+} elseif ($mpState) {
+    docker start togopatrim-mailpit | Out-Null
+    Write-Ok 'togopatrim-mailpit demarre'
+} else {
+    docker compose up -d mailpit | Out-Null
+    Write-Ok 'togopatrim-mailpit cree et demarre (UI http://127.0.0.1:8025)'
+}
+
 # ---------- 3. Ports applicatifs ----------
 Write-Step 'Ports applicatifs'
 $toStart = @()
@@ -140,6 +153,22 @@ foreach ($s in $toStart) {
 }
 
 if ($toStart.Count -gt 0) { Start-Sleep 5 }
+
+# ---------- 4b. Worker de file d'attente (emails) ----------
+# QUEUE_CONNECTION=database : les NotificationMail sont traités par
+# `php artisan queue:work`. On ne lance qu'une instance et on ne tue
+# jamais un worker existant (détection par ligne de commande).
+$workerRunning = Get-CimInstance Win32_Process -Filter "Name like 'php%'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'queue:work' }
+if ($workerRunning) {
+    Write-Ok "Worker queue:work deja actif (PID $($workerRunning[0].ProcessId))"
+} else {
+    $dir = Join-Path $root 'services\auth-service'
+    $log = Join-Path $env:TEMP 'togopatrim-queue-worker.log'
+    $argList = @('-NoProfile','-Command',"Set-Location '$dir'; php artisan queue:work database --sleep=3 --tries=2 --timeout=60 *> '$log'")
+    Start-Process powershell -ArgumentList $argList -WindowStyle Hidden
+    Write-Ok "Worker queue:work lance (journal: $log)"
+}
 
 # ---------- 5. Verification finale ----------
 Write-Step 'Verification des URL'

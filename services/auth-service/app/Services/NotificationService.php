@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Mail\NotificationMail;
 use App\Models\Notification;
 use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Notifications internes — fan-out à l'écriture.
@@ -32,6 +35,9 @@ class NotificationService
     /** Fenêtre de déduplication en minutes. */
     private const DEDUPE_WINDOW_MINUTES = 10;
 
+    /** Throttle email : max 10 emails / destinataire / 60 s. */
+    private const EMAIL_MAX_PER_MINUTE = 10;
+
     /**
      * Notifie tous les utilisateurs actifs détenant au moins une des
      * permissions données (sauf $exclude).
@@ -44,7 +50,8 @@ class NotificationService
         string $title,
         ?string $body = null,
         ?string $link = null,
-        ?User $exclude = null
+        ?User $exclude = null,
+        bool $email = false
     ): int {
         try {
             $permissions = array_values(array_filter(array_map('strval', $permissions)));
@@ -122,6 +129,15 @@ class NotificationService
             // Insertion groupée : une seule requête pour tous les destinataires.
             DB::table('notifications')->insert($rows);
 
+            // Email uniquement pour les lignes réellement insérées
+            // (les destinataires dédupliqués n'en reçoivent pas).
+            if ($email) {
+                $this->sendEmails(
+                    User::whereIn('id', $recipientIds)->get(),
+                    $type, $title, $body, $link
+                );
+            }
+
             return count($rows);
         } catch (\Throwable $e) {
             Log::error('NotificationService::notify a échoué', [
@@ -142,7 +158,8 @@ class NotificationService
         string $type,
         string $title,
         ?string $body = null,
-        ?string $link = null
+        ?string $link = null,
+        bool $email = false
     ): void {
         try {
             $title = trim($title);
@@ -173,12 +190,54 @@ class NotificationService
                 'link' => $link,
                 'dedupe_key' => $dedupeKey,
             ]);
+
+            if ($email) {
+                $this->sendEmails(collect([$recipient]), $type, $title, $body, $link);
+            }
         } catch (\Throwable $e) {
             Log::error('NotificationService::notifyUser a échoué', [
                 'type' => $type,
                 'user_id' => $recipient->id,
                 'error' => $e->getMessage(),
             ]);
+        }
+    }
+
+    /**
+     * Met en file (queue database) un email par destinataire.
+     * - Lien stocké relatif en base, converti en URL absolue ici.
+     * - Throttle par destinataire (10/min) ; échec SMTP loggé,
+     *   jamais propagé : la notification interne est déjà insérée.
+     */
+    private function sendEmails(iterable $users, string $type, string $title, ?string $body, ?string $link): void
+    {
+        $absoluteUrl = $link ? url($link) : null;
+
+        foreach ($users as $user) {
+            try {
+                if (empty($user->email)) {
+                    continue;
+                }
+
+                $throttleKey = 'notif-mail:'.$user->id;
+                if (RateLimiter::tooManyAttempts($throttleKey, self::EMAIL_MAX_PER_MINUTE)) {
+                    Log::info('NotificationService : email throttlé', [
+                        'user_id' => $user->id,
+                        'type' => $type,
+                    ]);
+
+                    continue;
+                }
+                RateLimiter::hit($throttleKey, 60);
+
+                Mail::to($user)->queue(new NotificationMail($type, $title, $body, $absoluteUrl));
+            } catch (\Throwable $e) {
+                Log::warning('NotificationService : email non mis en file', [
+                    'user_id' => $user->id ?? null,
+                    'type' => $type,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
     }
 

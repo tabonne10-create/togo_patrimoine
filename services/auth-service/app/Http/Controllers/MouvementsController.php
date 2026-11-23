@@ -236,7 +236,8 @@ class MouvementsController extends Controller
                 $action === 'validate' ? 'movement.validated' : 'movement.rejected',
                 $action === 'validate' ? 'Votre mouvement a été validé' : 'Votre mouvement a été rejeté',
                 $comment !== '' ? "Commentaire : {$comment}" : null,
-                '/mouvements/'.$movement
+                '/mouvements/'.$movement,
+                true
             );
         }
 

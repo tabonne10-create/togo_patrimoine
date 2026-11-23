@@ -90,6 +90,17 @@ services:
     ports:
       - "127.0.0.1:15437:5432"
 
+  # Mailpit — SMTP de capture pour le dev (UI http://127.0.0.1:8025).
+  # Aucune donnée persistée : les emails sont conservés en mémoire.
+  mailpit:
+    image: axllent/mailpit:v1.33
+    container_name: togopatrim-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP (reception)
+      - "127.0.0.1:8025:8025"   # Interface web (lecture des emails)
+    networks: [togopatrim]
+
   # db-notifications et db-reporting désactivés : services notifications/reporting
   # pas encore développés (pas de code sur disque). Décommenter quand prêts.
   #
