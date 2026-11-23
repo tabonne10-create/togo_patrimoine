@@ -94,6 +94,7 @@
                 <form method="POST" action="/scan/anomalie" class="scan-actions" style="margin-top:.8rem">
                     @csrf
                     <input type="hidden" name="asset_uuid" value="{{ $asset['id'] }}">
+                    <input type="hidden" name="code" value="{{ $extra['code'] ?? request()->input('code') }}">
                     <select name="campaign_id" required>
                         <option value="">Campagne…</option>
                         @foreach($campaigns as $c)

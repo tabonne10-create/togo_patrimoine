@@ -117,6 +117,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         ->middleware('throttle:30,1')->name('scan.releve');
     Route::post('/scan/anomalie', [ScanController::class, 'anomalie'])
         ->middleware('throttle:30,1')->name('scan.anomalie');
+    Route::post('/scan/sync', [ScanController::class, 'sync'])
+        ->middleware('throttle:30,1')->name('scan.sync');
 
     // Espace administrateur (permissions vérifiées dans le contrôleur)
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');

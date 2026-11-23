@@ -61,18 +61,45 @@ class DiscrepancyController extends Controller
             'Type d\'écart invalide : '.implode(', ', InventoryDiscrepancy::TYPES)
         );
 
-        $discrepancy = InventoryDiscrepancy::create([
-            'campaign_id' => $campaign->id,
-            'asset_uuid' => $request->validated('asset_uuid'),
-            'type' => $type,
-            'description' => $request->validated('description'),
-            'status' => InventoryDiscrepancy::STATUS_OUVERT,
-            'reported_by' => $user->id,
-            'reported_by_name' => $user->fullName(),
-        ]);
+        // Idempotence hors ligne : client_ref déjà synchronisé → doublon.
+        $clientRef = $request->validated('client_ref');
+        if ($clientRef) {
+            $existing = InventoryDiscrepancy::where('client_ref', $clientRef)->first();
+            if ($existing) {
+                return response()->json([
+                    'message' => 'Écart déjà synchronisé.',
+                    'duplicate' => true,
+                    'discrepancy' => $existing,
+                ], 200);
+            }
+        }
+
+        try {
+            $discrepancy = InventoryDiscrepancy::create([
+                'client_ref' => $clientRef,
+                'campaign_id' => $campaign->id,
+                'asset_uuid' => $request->validated('asset_uuid'),
+                'type' => $type,
+                'description' => $request->validated('description'),
+                'status' => InventoryDiscrepancy::STATUS_OUVERT,
+                'reported_by' => $user->id,
+                'reported_by_name' => $user->fullName(),
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Course rare : la contrainte unique a bloqué l'insert.
+            if ($clientRef && $this->isUniqueViolation($e)) {
+                return response()->json([
+                    'message' => 'Écart déjà synchronisé.',
+                    'duplicate' => true,
+                    'discrepancy' => InventoryDiscrepancy::where('client_ref', $clientRef)->first(),
+                ], 200);
+            }
+            throw $e;
+        }
 
         return response()->json([
             'message' => 'Écart signalé.',
+            'duplicate' => false,
             'discrepancy' => $discrepancy,
         ], 201);
     }
@@ -148,5 +175,16 @@ class DiscrepancyController extends Controller
                 ->groupBy('status')->pluck('total', 'status'),
             'open_total' => (clone $base)->where('status', InventoryDiscrepancy::STATUS_OUVERT)->count(),
         ]);
+    }
+
+    /**
+     * Violation d'unicité PostgreSQL (23505) — utilisée pour
+     * distinguer un doublon client_ref d'une vraie erreur SQL.
+     */
+    private function isUniqueViolation(\Illuminate\Database\QueryException $e): bool
+    {
+        return ($e->errorInfo[1] ?? null) === '23505'
+            || $e->getCode() === '23505'
+            || str_contains($e->getMessage(), 'duplicate key');
     }
 }

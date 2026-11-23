@@ -58,7 +58,9 @@ class ScanController extends Controller
 
         foreach ($request->validated('scans') as $index => $scanData) {
             try {
-                $scanData['source'] = InventoryScan::SOURCE_OFFLINE;
+                // 'offline' par défaut ; le client peut déclarer 'live'
+                // pour un scan saisi en ligne passé par la file outbox.
+                $scanData['source'] = $scanData['source'] ?? InventoryScan::SOURCE_OFFLINE;
                 $result = $this->scanService->processScan(
                     $request->bearerToken(),
                     $scanData + ['campaign_id' => $campaign->id],

@@ -18,6 +18,7 @@ class StoreDiscrepancyRequest extends FormRequest
     {
         return [
             'campaign_id' => ['required', 'uuid'],
+            'client_ref' => ['nullable', 'uuid'],
             'asset_uuid' => ['nullable', 'uuid'],
             'type' => ['required', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:2000'],

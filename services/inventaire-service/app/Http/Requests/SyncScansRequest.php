@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Synchronisation hors ligne : batch de scans enregistrés sur
@@ -27,6 +28,7 @@ class SyncScansRequest extends FormRequest
             'scans.*.longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'scans.*.device_id' => ['nullable', 'string', 'max:100'],
             'scans.*.notes' => ['nullable', 'string', 'max:2000'],
+            'scans.*.source' => ['nullable', Rule::in(['live', 'offline'])],
         ];
     }
 

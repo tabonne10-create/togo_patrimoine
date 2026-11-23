@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('titre', 'TogoPatrim') — Espace de gestion</title>
     <style>
         :root {
@@ -351,10 +352,41 @@
             padding: .5rem 1rem; font-size: .85rem; text-align: center;
         }
         #banniere-offline.visible { display: block; }
+        #outbox-badge {
+            display: none; align-items: center; gap: .35rem;
+            background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+            border-radius: 999px; padding: .3rem .8rem;
+            font-size: .78rem; font-weight: 700; white-space: nowrap;
+        }
+        #outbox-recap {
+            display: none; border-radius: 10px; padding: .8rem 1rem;
+            font-size: .88rem; margin-bottom: 1rem; border: 1px solid;
+        }
+        .outbox-liste { list-style: none; }
+        .outbox-item {
+            display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+            padding: .55rem 0; border-bottom: 1px solid var(--bordure);
+            font-size: .85rem;
+        }
+        .outbox-item code { background: #F1F5F4; padding: .1rem .4rem; border-radius: 6px; }
+        .outbox-kind { font-weight: 700; color: var(--vert-sombre); }
+        .outbox-erreur { color: #991B1B; font-size: .8rem; }
+        .outbox-tentatives { color: var(--gris); font-size: .78rem; }
+        .outbox-actions { margin-left: auto; display: flex; gap: .4rem; }
+        .btn-mini {
+            font-size: .75rem; font-weight: 700; padding: .3rem .7rem;
+            border-radius: 8px; border: 1px solid var(--bordure);
+            background: #fff; color: var(--vert); cursor: pointer; font-family: inherit;
+        }
+        .btn-mini:hover { border-color: var(--vert); }
+        .btn-mini-danger { color: #991B1B; }
+        .outbox-toolbar { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
+        .outbox-info { font-size: .78rem; color: var(--gris); }
     </style>
 </head>
 <body>
 <div id="banniere-offline">Mode hors ligne — les données affichées sont celles de votre dernière connexion.</div>
+<div id="outbox-recap" role="status"></div>
 @php($u = auth()->user())
 @php($u = $u ? $u->loadMissing('roles') : null)
 <div class="layout">
@@ -396,6 +428,7 @@
         <header class="topbar">
             <div class="fil-ariane">@yield('fil-ariane', 'Espace de gestion')</div>
             <div class="spacer"></div>
+            <span id="outbox-badge" title="Relevés et écarts en attente de synchronisation"></span>
             @if($u && $u->hasPermission('notifications.view'))
             @php($unreadNotifications = $u->notifications()->whereNull('read_at')->count())
             <a class="cloche" href="/notifications" title="Notifications" aria-label="Notifications">
@@ -475,5 +508,8 @@
     }
 })();
 </script>
+<script>window.TOGOPATRIM = { userId: @json($u->id ?? null) };</script>
+<script src="/outbox-core.js"></script>
+<script src="/outbox.js"></script>
 </body>
 </html>

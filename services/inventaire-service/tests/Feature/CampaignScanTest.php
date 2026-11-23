@@ -227,7 +227,7 @@ class CampaignScanTest extends TestCase
                 [
                     'client_ref' => '11111111-aaaa-bbbb-cccc-dddddddddddd',
                     'code' => self::ASSET_UUID,
-                    'scanned_at' => '2026-02-10T08:30:00Z',
+                    'scanned_at' => now()->toIso8601String(),
                     'device_id' => 'android-001',
                 ],
             ],
@@ -248,7 +248,103 @@ class CampaignScanTest extends TestCase
         $this->assertEquals(1, InventoryScan::where('source', 'offline')->count());
     }
 
+    // ---------------- Horodatage terrain ----------------
+
+    public function test_scan_with_future_scanned_at_is_rejected(): void
+    {
+        $this->fakeServices();
+        $campaign = $this->createCampaign(['status' => InventoryCampaign::STATUS_EN_COURS]);
+
+        $this->postJson('/api/scans', [
+            'campaign_id' => $campaign->id,
+            'code' => self::ASSET_UUID,
+            'scanned_at' => now()->addDay()->toIso8601String(),
+        ], $this->headers())->assertStatus(422);
+
+        $this->assertEquals(0, InventoryScan::count());
+    }
+
+    public function test_scan_before_campaign_opening_is_rejected(): void
+    {
+        $this->fakeServices();
+        $campaign = $this->createCampaign(['status' => InventoryCampaign::STATUS_EN_COURS]);
+
+        $this->postJson('/api/scans', [
+            'campaign_id' => $campaign->id,
+            'code' => self::ASSET_UUID,
+            'scanned_at' => $campaign->created_at->subDay()->toIso8601String(),
+        ], $this->headers())->assertStatus(422);
+
+        $this->assertEquals(0, InventoryScan::count());
+    }
+
+    public function test_offline_sync_future_scanned_at_lands_in_failures(): void
+    {
+        $this->fakeServices();
+        $campaign = $this->createCampaign(['status' => InventoryCampaign::STATUS_EN_COURS]);
+
+        $this->postJson('/api/scans/sync', [
+            'campaign_id' => $campaign->id,
+            'scans' => [[
+                'client_ref' => '22222222-aaaa-bbbb-cccc-dddddddddddd',
+                'code' => self::ASSET_UUID,
+                'scanned_at' => now()->addDay()->toIso8601String(),
+            ]],
+        ], $this->headers())
+            ->assertOk()
+            ->assertJsonPath('processed', 0)
+            ->assertJsonPath('errors', 1);
+
+        $this->assertEquals(0, InventoryScan::count());
+    }
+
     // ---------------- Écarts ----------------
+
+    public function test_discrepancy_client_ref_is_idempotent(): void
+    {
+        $this->fakeServices();
+        $campaign = $this->createCampaign(['status' => InventoryCampaign::STATUS_EN_COURS]);
+        $ref = '33333333-aaaa-bbbb-cccc-dddddddddddd';
+
+        $payload = [
+            'campaign_id' => $campaign->id,
+            'client_ref' => $ref,
+            'asset_uuid' => self::ASSET_UUID,
+            'type' => 'endommage',
+            'description' => 'Écran fissuré.',
+        ];
+
+        $this->postJson('/api/discrepancies', $payload, $this->headers())
+            ->assertCreated()
+            ->assertJsonPath('duplicate', false);
+
+        // Rejeu : même client_ref → doublon, pas de seconde ligne.
+        $this->postJson('/api/discrepancies', $payload, $this->headers())
+            ->assertOk()
+            ->assertJsonPath('duplicate', true);
+
+        $this->assertEquals(1, InventoryDiscrepancy::where('client_ref', $ref)->count());
+    }
+
+    public function test_single_scan_client_ref_is_idempotent(): void
+    {
+        $this->fakeServices();
+        $campaign = $this->createCampaign(['status' => InventoryCampaign::STATUS_EN_COURS]);
+        $ref = '44444444-aaaa-bbbb-cccc-dddddddddddd';
+
+        $payload = [
+            'campaign_id' => $campaign->id,
+            'client_ref' => $ref,
+            'code' => self::ASSET_UUID,
+        ];
+
+        $this->postJson('/api/scans', $payload, $this->headers())->assertCreated();
+        $this->postJson('/api/scans', $payload, $this->headers())
+            ->assertOk()
+            ->assertJsonPath('duplicate', true);
+
+        $this->assertEquals(1, InventoryScan::where('client_ref', $ref)->count());
+    }
 
     public function test_discrepancy_report_and_resolve(): void
     {

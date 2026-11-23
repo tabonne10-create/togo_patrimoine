@@ -34,6 +34,7 @@ class InventoryDiscrepancy extends Model
     public const STATUS_CLOS = 'clos';
 
     protected $fillable = [
+        'client_ref',
         'campaign_id',
         'inventory_item_id',
         'asset_uuid',

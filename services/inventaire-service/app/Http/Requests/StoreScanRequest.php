@@ -18,6 +18,7 @@ class StoreScanRequest extends FormRequest
     {
         return [
             'campaign_id' => ['required', 'uuid'],
+            'client_ref' => ['nullable', 'uuid'],
             'code' => ['required', 'string', 'max:500'], // QR brut, référence, n° série ou uuid
             'scanned_at' => ['nullable', 'date'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
