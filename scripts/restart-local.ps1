@@ -113,7 +113,7 @@ if ($mpState -eq 'running') {
     docker start togopatrim-mailpit | Out-Null
     Write-Ok 'togopatrim-mailpit demarre'
 } else {
-    docker compose up -d mailpit | Out-Null
+    docker compose --profile dev up -d mailpit | Out-Null
     Write-Ok 'togopatrim-mailpit cree et demarre (UI http://127.0.0.1:8025)'
 }
 
