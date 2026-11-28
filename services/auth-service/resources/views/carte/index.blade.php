@@ -20,15 +20,15 @@
     <div class="carte">
         <h3>Territoire national</h3>
         <figure style="margin:0;text-align:center">
-            <img src="/assets/symbols/togo-map.svg" alt="Silhouette de la République togolaise" style="max-height:340px;width:auto">
+            <img src="/assets/symbols/togo-regions-admin.svg" alt="Découpage administratif du Togo en cinq régions" style="max-height:340px;width:auto">
             <figcaption style="font-size:.78rem;color:var(--gris);margin-top:.5rem">
-                Contour national — source : SVG-Koort Togo.svg, Wikimedia Commons, domaine public (voir <a href="/credits">crédits</a>).
+                Limites des cinq régions — source : Carte des limites administratives régionales du Togo
+                (données HDX, produit avec QGIS), Wikimedia Commons, CC BY-SA 4.0 (voir <a href="/credits">crédits</a>).
             </figcaption>
         </figure>
         <p class="vide" style="font-size:.82rem;margin-top:.8rem">
-            Les limites des cinq régions ne sont pas encore cartographiées de façon vérifiable.
-            La sélection ci-contre repose sur les données réelles des biens localisés — aucun marqueur
-            n'est positionné sur la silhouette.
+            La carte affiche le découpage régional de référence. Aucun marqueur n'est positionné :
+            la sélection ci-contre repose sur les données réelles des biens localisés.
         </p>
     </div>
 

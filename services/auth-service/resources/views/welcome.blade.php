@@ -153,11 +153,13 @@
             align-items: center;
             min-height: 320px;
         }
-        .hero-carte svg.togo {
+        .hero-carte svg.togo,
+        .hero-carte img.togo {
             height: 300px;
             width: auto;
             color: var(--vert);
         }
+        .hero-carte img.togo { background: #fff; border-radius: 10px; padding: .5rem; }
         .hero-carte figcaption {
             text-align: center;
             font-size: .78rem;
@@ -181,7 +183,8 @@
         .repere.bas { bottom: 3.2rem; right: 1.4rem; }
         @media (max-width: 900px) {
             .hero .conteneur { grid-template-columns: 1fr; gap: 2rem; }
-            .hero-carte svg.togo { height: 240px; }
+            .hero-carte svg.togo,
+            .hero-carte img.togo { height: 240px; }
         }
 
         /* ---------- Domaines ---------- */
@@ -231,7 +234,13 @@
             align-items: center;
             min-height: 280px;
         }
-        .territoire .visuel svg.togo { height: 250px; width: auto; color: #DCEBE5; }
+        .territoire .visuel img.togo-regions {
+            height: 250px;
+            width: auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: .6rem;
+        }
         .regions {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -391,12 +400,10 @@
                 <figure class="hero-carte">
                     <span class="repere haut">République togolaise</span>
                     <div class="carte-visuelle">
-                        <svg class="togo" viewBox="0 0 250 550" role="img" aria-label="Silhouette de la République togolaise">
-                            <use href="/assets/symbols/togo-map.svg#togo-path"/>
-                        </svg>
+                        <img class="togo" src="/assets/symbols/togo-adm.svg" alt="Carte administrative du Togo en contexte ouest-africain">
                     </div>
-                    <span class="repere bas">Contour national — échelle indicative</span>
-                    <figcaption>Silhouette du territoire national, sans données de localisation de biens.</figcaption>
+                    <span class="repere bas">Togo — contexte ouest-africain</span>
+                    <figcaption>Carte de localisation du Togo, sans données de localisation de biens.</figcaption>
                 </figure>
             </div>
         </section>
@@ -451,9 +458,7 @@
         <section class="territoire" id="territoire">
             <div class="conteneur">
                 <div class="visuel" aria-hidden="true">
-                    <svg class="togo" viewBox="0 0 250 550">
-                        <use href="/assets/symbols/togo-map.svg#togo-path"/>
-                    </svg>
+                    <img class="togo-regions" src="/assets/symbols/togo-regions-admin.svg" alt="">
                 </div>
                 <div>
                     <p class="surtitre">Territoire</p>
@@ -471,9 +476,9 @@
                         <div class="region"><strong>Maritime</strong><span>Région côtière, siège de Lomé</span></div>
                     </div>
                     <p class="note-limite">
-                        Carte : silhouette nationale vérifiée uniquement — le découpage
-                        régional détaillé sera ajouté lorsqu'une source cartographique
-                        fiable sera validée.
+                        Carte : découpage régional d'après les données HDX (Humanitarian Data
+                        Exchange) et QGIS — Wikimedia Commons, CC BY-SA 4.0.
+                        Limites à titre indicatif, voir <a href="/credits" style="color:inherit">crédits</a>.
                     </p>
                 </div>
             </div>
@@ -576,7 +581,8 @@
             <span>© {{ date('Y') }} TogoPatrim — Le patrimoine public, visible, suivi et protégé.</span>
             <span>
                 Armoiries : Wikimedia Commons, CC BY-SA 4.0 — Edem Fiadjoe ·
-                Carte et drapeau : domaine public (voir <a href="/credits">crédits</a>)
+                Cartes : Wikimedia Commons, licences libres (voir <a href="/credits">crédits</a>) ·
+                Drapeau : domaine public
             </span>
         </div>
     </footer>
