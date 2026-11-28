@@ -458,7 +458,7 @@
         <section class="territoire" id="territoire">
             <div class="conteneur">
                 <div class="visuel" aria-hidden="true">
-                    <img class="togo-regions" src="/assets/symbols/togo-regions-admin.svg" alt="">
+                    <img class="togo-regions" src="/assets/symbols/togo-adm.svg" alt="">
                 </div>
                 <div>
                     <p class="surtitre">Territoire</p>
@@ -476,9 +476,9 @@
                         <div class="region"><strong>Maritime</strong><span>Région côtière, siège de Lomé</span></div>
                     </div>
                     <p class="note-limite">
-                        Carte : découpage régional d'après les données HDX (Humanitarian Data
-                        Exchange) et QGIS — Wikimedia Commons, CC BY-SA 4.0.
-                        Limites à titre indicatif, voir <a href="/credits" style="color:inherit">crédits</a>.
+                        Carte : découpage administratif du Togo — Wikimedia Commons,
+                        CC BY 4.0. Limites à titre indicatif, voir
+                        <a href="/credits" style="color:inherit">crédits</a>.
                     </p>
                 </div>
             </div>

@@ -20,10 +20,10 @@
     <div class="carte">
         <h3>Territoire national</h3>
         <figure style="margin:0;text-align:center">
-            <img src="/assets/symbols/togo-regions-admin.svg" alt="Découpage administratif du Togo en cinq régions" style="max-height:340px;width:auto">
+            <img src="/assets/symbols/togo-adm.svg" alt="Carte administrative du Togo en cinq régions" style="max-height:340px;width:auto">
             <figcaption style="font-size:.78rem;color:var(--gris);margin-top:.5rem">
-                Limites des cinq régions — source : Carte des limites administratives régionales du Togo
-                (données HDX, produit avec QGIS), Wikimedia Commons, CC BY-SA 4.0 (voir <a href="/credits">crédits</a>).
+                Découpage administratif du Togo — source : Togo adm location map (colored).svg,
+                Wikimedia Commons, CC BY 4.0 (voir <a href="/credits">crédits</a>).
             </figcaption>
         </figure>
         <p class="vide" style="font-size:.82rem;margin-top:.8rem">

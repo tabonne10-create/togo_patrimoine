@@ -120,7 +120,7 @@
         </section>
 
         <section class="carte">
-            <h2>Carte administrative du Togo (contexte ouest-africain)</h2>
+            <h2>Carte administrative du Togo</h2>
             <div class="apercu">
                 <img src="/assets/symbols/togo-adm.svg" alt="Carte administrative du Togo" style="height:90px">
             </div>
@@ -129,21 +129,7 @@
                 <dt>Source</dt><dd><a href="https://commons.wikimedia.org/wiki/File:Togo_adm_location_map_(colored).svg" rel="noopener">Wikimedia Commons — « Togo adm location map (colored).svg »</a></dd>
                 <dt>Auteur</dt><dd>Milenioscuro</dd>
                 <dt>Licence</dt><dd>Creative Commons <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">BY 4.0</a></dd>
-                <dt>Utilisation</dt><dd>Reproduction conforme, sans modification. Usage décoratif sur la page d'accueil — ne représente ni des biens localisés ni des frontières administratives récentes.</dd>
-            </dl>
-        </section>
-
-        <section class="carte">
-            <h2>Limites administratives régionales du Togo</h2>
-            <div class="apercu">
-                <img src="/assets/symbols/togo-regions-admin.svg" alt="Limites des cinq régions du Togo" style="height:90px">
-            </div>
-            <dl>
-                <dt>Fichier</dt><dd><code>public/assets/symbols/togo-regions-admin.svg</code></dd>
-                <dt>Source</dt><dd><a href="https://commons.wikimedia.org/wiki/File:Carte_des_limites_administratives_regionales_du_Togo_02.svg" rel="noopener">Wikimedia Commons — « Carte des limites administratives régionales du Togo 02.svg »</a> (Akouete)</dd>
-                <dt>Données</dt><dd>Limites issues de Humanitarian Data Exchange (HDX), carte produite avec le logiciel libre QGIS</dd>
-                <dt>Licence</dt><dd>Creative Commons <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">BY-SA 4.0</a></dd>
-                <dt>Utilisation</dt><dd>Reproduction conforme, sans modification, avec attribution visible. Limites à titre indicatif ; la répartition des biens repose sur les données du registre, pas sur la géométrie de la carte.</dd>
+                <dt>Utilisation</dt><dd>Découpage administratif en cinq régions, affiché sur la page d'accueil et sur <a href="/carte">/carte</a>. <strong>Modification :</strong> les teintes des régions ont été remplacées par une palette professionnelle aux couleurs du site ; la géométrie et les limites sont inchangées. Aucun bien n'est positionné sur la carte — la répartition repose sur les données du registre.</dd>
             </dl>
         </section>
 
