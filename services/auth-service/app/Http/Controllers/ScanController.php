@@ -6,6 +6,7 @@ use App\Services\AuditLogger;
 use App\Services\NotificationService;
 use App\Services\ServiceGateway;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -58,7 +59,7 @@ class ScanController extends Controller
      * Le résultat (trouvé / absent / inconnu) est décidé par le service.
      * Répond en JSON quand la requête l'attend (outbox hors ligne).
      */
-    public function releve(Request $request): View|JsonResponse
+    public function releve(Request $request): View|JsonResponse|RedirectResponse
     {
         $code = $this->normalizeCode((string) $request->input('code', ''));
         $campaignId = (string) $request->input('campaign_id', '');
@@ -230,7 +231,7 @@ class ScanController extends Controller
      * peut signaler un bien endommagé sans vérification préalable.
      * Répond en JSON quand la requête l'attend (outbox hors ligne).
      */
-    public function anomalie(Request $request): View|JsonResponse
+    public function anomalie(Request $request): View|JsonResponse|RedirectResponse
     {
         $campaignId = (string) $request->input('campaign_id', '');
         $assetUuid = (string) $request->input('asset_uuid', '');
