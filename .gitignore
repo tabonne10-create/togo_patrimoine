@@ -33,3 +33,7 @@ TogoPatrim-Backups/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Secrets de production générés sur le serveur (jamais commités)
+deploy/env/*.env
+!deploy/env/*.env.example

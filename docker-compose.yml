@@ -24,71 +24,81 @@ services:
     image: postgres:16-alpine
     container_name: togopatrim-db-auth
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_AUTH_DATABASE:-auth_db}
-      POSTGRES_USER: ${DB_AUTH_USERNAME:-auth_user}
-      POSTGRES_PASSWORD: ${DB_AUTH_PASSWORD:-secret}
+    env_file: ./deploy/env/db-auth-service.env
     volumes:
       - pgdata_auth:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
       - "127.0.0.1:15433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   db-patrimoine:
     image: postgres:16-alpine
     container_name: togopatrim-db-patrimoine
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_PATRIMOINE_DATABASE:-patrimoine_db}
-      POSTGRES_USER: ${DB_PATRIMOINE_USERNAME:-patrimoine_user}
-      POSTGRES_PASSWORD: ${DB_PATRIMOINE_PASSWORD:-secret}
+    env_file: ./deploy/env/db-patrimoine-service.env
     volumes:
       - pgdata_patrimoine:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
       - "127.0.0.1:15434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   db-inventaire:
     image: postgres:16-alpine
     container_name: togopatrim-db-inventaire
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_INVENTAIRE_DATABASE:-inventaire_db}
-      POSTGRES_USER: ${DB_INVENTAIRE_USERNAME:-inventaire_user}
-      POSTGRES_PASSWORD: ${DB_INVENTAIRE_PASSWORD:-secret}
+    env_file: ./deploy/env/db-inventaire-service.env
     volumes:
       - pgdata_inventaire:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
       - "127.0.0.1:15435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   db-mouvements:
     image: postgres:16-alpine
     container_name: togopatrim-db-mouvements
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_MOUVEMENTS_DATABASE:-mouvements_db}
-      POSTGRES_USER: ${DB_MOUVEMENTS_USERNAME:-mouvements_user}
-      POSTGRES_PASSWORD: ${DB_MOUVEMENTS_PASSWORD:-secret}
+    env_file: ./deploy/env/db-mouvements-service.env
     volumes:
       - pgdata_mouvements:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
       - "127.0.0.1:15436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   db-documents:
     image: postgres:16-alpine
     container_name: togopatrim-db-documents
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_DOCUMENTS_DATABASE:-documents_db}
-      POSTGRES_USER: ${DB_DOCUMENTS_USERNAME:-documents_user}
-      POSTGRES_PASSWORD: ${DB_DOCUMENTS_PASSWORD:-secret}
+    env_file: ./deploy/env/db-documents-service.env
     volumes:
       - pgdata_documents:/var/lib/postgresql/data
     networks: [togopatrim]
     ports:
       - "127.0.0.1:15437:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   # Mailpit — SMTP de capture pour le dev (UI http://127.0.0.1:8025).
   # Aucune donnée persistée : les emails sont conservés en mémoire.
@@ -141,19 +151,17 @@ services:
       dockerfile: Dockerfile
     container_name: togopatrim-auth
     restart: unless-stopped
-    env_file: .env
     environment:
       APP_NAME: TogoPatrim Auth
-      DB_CONNECTION: pgsql
-      DB_HOST: db-auth
-      DB_PORT: 5432
-      DB_DATABASE: ${DB_AUTH_DATABASE:-auth_db}
-      DB_USERNAME: ${DB_AUTH_USERNAME:-auth_user}
-      DB_PASSWORD: ${DB_AUTH_PASSWORD:-secret}
-    depends_on: [db-auth]
+    depends_on:
+      db-auth:
+        condition: service_healthy
+    volumes:
+      - ./deploy/env/auth-service.env:/var/www/html/.env:ro
     networks: [togopatrim]
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
+    command: sh -c "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
 
   patrimoine-service:
     build:
@@ -161,20 +169,20 @@ services:
       dockerfile: Dockerfile
     container_name: togopatrim-patrimoine
     restart: unless-stopped
-    env_file: .env
     environment:
       APP_NAME: TogoPatrim Patrimoine
-      DB_CONNECTION: pgsql
-      DB_HOST: db-patrimoine
-      DB_PORT: 5432
-      DB_DATABASE: ${DB_PATRIMOINE_DATABASE:-patrimoine_db}
-      DB_USERNAME: ${DB_PATRIMOINE_USERNAME:-patrimoine_user}
-      DB_PASSWORD: ${DB_PATRIMOINE_PASSWORD:-secret}
       AUTH_SERVICE_URL: http://auth-service:8000
-    depends_on: [db-patrimoine, auth-service]
+    depends_on:
+      db-patrimoine:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+    volumes:
+      - ./deploy/env/patrimoine-service.env:/var/www/html/.env:ro
     networks: [togopatrim]
     ports:
-      - "8002:8000"
+      - "127.0.0.1:8002:8000"
+    command: sh -c "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
 
   inventaire-service:
     build:
@@ -182,21 +190,23 @@ services:
       dockerfile: Dockerfile
     container_name: togopatrim-inventaire
     restart: unless-stopped
-    env_file: .env
     environment:
       APP_NAME: TogoPatrim Inventaire
-      DB_CONNECTION: pgsql
-      DB_HOST: db-inventaire
-      DB_PORT: 5432
-      DB_DATABASE: ${DB_INVENTAIRE_DATABASE:-inventaire_db}
-      DB_USERNAME: ${DB_INVENTAIRE_USERNAME:-inventaire_user}
-      DB_PASSWORD: ${DB_INVENTAIRE_PASSWORD:-secret}
       AUTH_SERVICE_URL: http://auth-service:8000
       PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
-    depends_on: [db-inventaire, auth-service, patrimoine-service]
+    depends_on:
+      db-inventaire:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      patrimoine-service:
+        condition: service_started
+    volumes:
+      - ./deploy/env/inventaire-service.env:/var/www/html/.env:ro
     networks: [togopatrim]
     ports:
-      - "8003:8000"
+      - "127.0.0.1:8003:8000"
+    command: sh -c "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
 
   mouvements-service:
     build:
@@ -204,21 +214,23 @@ services:
       dockerfile: Dockerfile
     container_name: togopatrim-mouvements
     restart: unless-stopped
-    env_file: .env
     environment:
       APP_NAME: TogoPatrim Mouvements
-      DB_CONNECTION: pgsql
-      DB_HOST: db-mouvements
-      DB_PORT: 5432
-      DB_DATABASE: ${DB_MOUVEMENTS_DATABASE:-mouvements_db}
-      DB_USERNAME: ${DB_MOUVEMENTS_USERNAME:-mouvements_user}
-      DB_PASSWORD: ${DB_MOUVEMENTS_PASSWORD:-secret}
       AUTH_SERVICE_URL: http://auth-service:8000
       PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
-    depends_on: [db-mouvements, auth-service, patrimoine-service]
+    depends_on:
+      db-mouvements:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      patrimoine-service:
+        condition: service_started
+    volumes:
+      - ./deploy/env/mouvements-service.env:/var/www/html/.env:ro
     networks: [togopatrim]
     ports:
-      - "8004:8000"
+      - "127.0.0.1:8004:8000"
+    command: sh -c "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
 
   documents-service:
     build:
@@ -226,21 +238,23 @@ services:
       dockerfile: Dockerfile
     container_name: togopatrim-documents
     restart: unless-stopped
-    env_file: .env
     environment:
       APP_NAME: TogoPatrim Documents
-      DB_CONNECTION: pgsql
-      DB_HOST: db-documents
-      DB_PORT: 5432
-      DB_DATABASE: ${DB_DOCUMENTS_DATABASE:-documents_db}
-      DB_USERNAME: ${DB_DOCUMENTS_USERNAME:-documents_user}
-      DB_PASSWORD: ${DB_DOCUMENTS_PASSWORD:-secret}
       AUTH_SERVICE_URL: http://auth-service:8000
       PATRIMOINE_SERVICE_URL: http://patrimoine-service:8000
-    depends_on: [db-documents, auth-service, patrimoine-service]
+    depends_on:
+      db-documents:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      patrimoine-service:
+        condition: service_started
+    volumes:
+      - ./deploy/env/documents-service.env:/var/www/html/.env:ro
     networks: [togopatrim]
     ports:
-      - "8005:8000"
+      - "127.0.0.1:8005:8000"
+    command: sh -c "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"
 
   # notifications-service désactivé : service pas encore développé.
   # depends_on corrigé : ne référence plus db-notifications.
