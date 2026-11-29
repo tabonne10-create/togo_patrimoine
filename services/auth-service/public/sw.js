@@ -34,8 +34,8 @@ self.addEventListener('install', function (event) {
             return cache.addAll([
                 OFFLINE_URL,
                 '/manifest.webmanifest',
-                '/icons/icon-192.png',
-                '/icons/icon-512.png'
+                '/assets/icons/icon-192.png',
+                '/assets/icons/icon-512.png'
             ]);
         })
     );

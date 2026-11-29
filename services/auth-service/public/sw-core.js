@@ -65,7 +65,7 @@ function isAllowedPage(pathname) {
 
 function isStaticAsset(pathname) {
     return STATIC_ASSETS.indexOf(pathname) !== -1 ||
-        pathname.indexOf('/icons/') === 0 ||
+        pathname.indexOf('/assets/icons/') === 0 ||
         pathname.indexOf('/assets/') === 0;
 }
 
