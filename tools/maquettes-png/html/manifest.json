@@ -1,0 +1,98 @@
+[
+  {
+    "f": "01-connexion.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-01-connexion.png"
+  },
+  {
+    "f": "02-dashboard.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-02-dashboard.png"
+  },
+  {
+    "f": "03-scanner.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-03-scanner.png"
+  },
+  {
+    "f": "04-confirmation.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-04-confirmation.png"
+  },
+  {
+    "f": "05-fiche.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-05-fiche.png"
+  },
+  {
+    "f": "06-liste.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-06-liste.png"
+  },
+  {
+    "f": "07-nouveau.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-07-nouveau.png"
+  },
+  {
+    "f": "08-mouvements.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-08-mouvements.png"
+  },
+  {
+    "f": "09-inventaires.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-09-inventaires.png"
+  },
+  {
+    "f": "10-notifications.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-10-notifications.png"
+  },
+  {
+    "f": "11-rapports.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-11-rapports.png"
+  },
+  {
+    "f": "12-admin.html",
+    "w": 360,
+    "h": 800,
+    "out": "M-12-admin.png"
+  },
+  {
+    "f": "D01-dashboard.html",
+    "w": 1440,
+    "h": 900,
+    "out": "D-D01-dashboard.png"
+  },
+  {
+    "f": "D02-liste.html",
+    "w": 1440,
+    "h": 900,
+    "out": "D-D02-liste.png"
+  },
+  {
+    "f": "D03-fiche.html",
+    "w": 1440,
+    "h": 900,
+    "out": "D-D03-fiche.png"
+  },
+  {
+    "f": "D04-sombre.html",
+    "w": 1440,
+    "h": 900,
+    "out": "D-D04-sombre.png"
+  }
+]

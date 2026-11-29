@@ -1,0 +1,8 @@
+{
+  "name": "TogoPatrim — Générateur de maquettes",
+  "id": "togopatrim-maquettes-gen-2026",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page"
+}
