@@ -15,8 +15,10 @@ class AssetPolicy
     public function view(ServiceUser $user, Asset $asset): bool
     {
         // Responsable régional : limité à sa région
-        if ($user->hasRole('responsable_regional') && ! $user->hasPermission('assets.view')) {
-            return $asset->location?->region === $user->region;
+        // (les biens non localisés restent visibles : région indéterminée).
+        if ($user->hasRole('responsable_regional') && $user->region) {
+            return $asset->location === null
+                || $asset->location->region === $user->region;
         }
 
         return $user->hasPermission('assets.view');

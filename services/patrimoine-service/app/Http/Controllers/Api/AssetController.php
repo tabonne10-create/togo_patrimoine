@@ -40,6 +40,14 @@ class AssetController extends Controller
             ->when($request->condition, fn ($q) => $q->where('condition', $request->condition))
             ->when($request->location_id, fn ($q) => $q->where('location_id', $request->location_id))
             ->when($request->region, fn ($q) => $q->whereHas('location', fn ($l) => $l->where('region', $request->region)))
+            // Responsable régional : sa région est forcée côté serveur,
+            // le paramètre ?region= ne peut pas l'élargir.
+            ->when(
+                ($u = $request->user()) && $u->hasRole('responsable_regional') && $u->region,
+                fn ($q) => $q->where(fn ($w) => $w
+                    ->whereHas('location', fn ($l) => $l->where('region', $u->region))
+                    ->orWhereNull('location_id'))
+            )
             ->when($request->boolean('non_localise'), fn ($q) => $q->whereNull('location_id')->where('status', '!=', Asset::STATUS_ARCHIVE))
             ->when($request->boolean('inventaire_retard'), function ($q) {
                 $q->where(function ($w) {
@@ -236,6 +244,13 @@ class AssetController extends Controller
             ->first();
 
         if (! $asset) {
+            return response()->json(['message' => 'Aucun bien trouvé pour ce code.'], 404);
+        }
+
+        // Responsable régional : un bien hors de sa région est introuvable.
+        $u = $request->user();
+        if ($u && $u->hasRole('responsable_regional') && $u->region
+            && $asset->location !== null && $asset->location->region !== $u->region) {
             return response()->json(['message' => 'Aucun bien trouvé pour ce code.'], 404);
         }
 
