@@ -33,17 +33,6 @@
     </div>
 </div>
 <div class="carte">
-    <h3>Permissions</h3>
-    <div class="chips">
-        @forelse($u->roles->flatMap->permissions->unique('id') as $p)
-            <span class="chip perm">{{ $p->name }}</span>
-        @empty
-            <span class="vide">Aucune permission</span>
-        @endforelse
-    </div>
-</div>
-
-<div class="carte">
     <h3>Modules</h3>
     <div class="chips">
         <span class="chip">Patrimoine — consultation</span>
