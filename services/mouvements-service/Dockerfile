@@ -1,30 +1,22 @@
-# Image PHP 8.2 + extensions PostgreSQL pour le mouvements-service
-FROM php:8.2-cli-alpine
+# TogoPatrim — service Laravel (Apache + mod_php)
+FROM php:8.4-apache
 
-# Dépendances système + extension pgsql
-RUN apk add --no-cache \
-    postgresql-dev \
-    libzip-dev \
-    zip \
-    unzip \
-    curl \
-    && docker-php-ext-install pdo_pgsql
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip libpq-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql gd zip \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /var/www/html
-
-# Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Dépendances d'abord (cache de couches)
-COPY composer.json composer.lock* ./
-RUN composer install --no-dev --prefer-dist --no-scripts --no-autoloader
-
-# Code de l'application
+WORKDIR /var/www/html
 COPY . .
-RUN composer dump-autoload --optimize \
-    && php artisan package:discover --ansi
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && rm -rf /var/www/html/tests
 
-# Clé applicative au runtime via .env / variables d'environnement
-EXPOSE 8000
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+EXPOSE 10000
+ENTRYPOINT ["docker-entrypoint.sh"]

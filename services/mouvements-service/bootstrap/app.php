@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             // Vérifie le token Sanctum auprès de l'auth-service
             'auth.service' => \App\Http\Middleware\VerifyServiceToken::class,

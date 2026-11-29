@@ -1,32 +1,22 @@
-# syntax=docker/dockerfile:1
-# ---------- Étape 1 : dépendances Composer ----------
-FROM php:8.3-cli-alpine AS vendor
+# TogoPatrim — service Laravel (Apache + mod_php)
+FROM php:8.4-apache
 
-RUN apk add --no-cache $PHPIZE_DEPS postgresql-dev git unzip \
-    && docker-php-ext-install pdo_pgsql \
-    && apk del $PHPIZE_DEPS
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip libpq-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql gd zip \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
-
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
-
-# ---------- Étape 2 : image finale ----------
-FROM php:8.3-cli-alpine
-
-RUN apk add --no-cache postgresql-dev git unzip \
-    && docker-php-ext-install pdo_pgsql \
-    && apk del $PHPIZE_DEPS
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
-
-COPY --from=vendor /app/vendor ./vendor
 COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && rm -rf /var/www/html/tests
 
-RUN composer dump-autoload --optimize \
-    && php artisan package:discover --ansi || true
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-EXPOSE 8000
-
-# Migrations au démarrage, puis serveur Laravel
-CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
+EXPOSE 10000
+ENTRYPOINT ["docker-entrypoint.sh"]

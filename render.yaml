@@ -1,0 +1,174 @@
+# TogoPatrim — déploiement Render (plan Free) + Supabase PostgreSQL
+# Une base par service, toutes sur le même projet Supabase.
+# Créer les 5 bases dans Supabase : auth_db, patrimoine_db, inventaire_db,
+# mouvements_db, documents_db (SQL Editor : CREATE DATABASE ...).
+
+services:
+  - type: web
+    name: togopatrim-auth
+    runtime: docker
+    plan: free
+    dockerfilePath: services/auth-service/Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: TogoPatrim
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://togopatrim-auth.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: FRONTEND_URL
+        value: https://togopatrim-auth.onrender.com
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: file
+      - key: PATRIMOINE_SERVICE_URL
+        value: https://togopatrim-patrimoine.onrender.com
+      - key: INVENTAIRE_SERVICE_URL
+        value: https://togopatrim-inventaire.onrender.com
+      - key: MOUVEMENTS_SERVICE_URL
+        value: https://togopatrim-mouvements.onrender.com
+      - key: DOCUMENTS_SERVICE_URL
+        value: https://togopatrim-documents.onrender.com
+
+  - type: web
+    name: togopatrim-patrimoine
+    runtime: docker
+    plan: free
+    dockerfilePath: services/patrimoine-service/Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: TogoPatrim Patrimoine
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://togopatrim-patrimoine.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: file
+      - key: AUTH_SERVICE_URL
+        value: https://togopatrim-auth.onrender.com
+
+  - type: web
+    name: togopatrim-inventaire
+    runtime: docker
+    plan: free
+    dockerfilePath: services/inventaire-service/Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: TogoPatrim Inventaire
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://togopatrim-inventaire.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: file
+      - key: AUTH_SERVICE_URL
+        value: https://togopatrim-auth.onrender.com
+      - key: PATRIMOINE_SERVICE_URL
+        value: https://togopatrim-patrimoine.onrender.com
+
+  - type: web
+    name: togopatrim-mouvements
+    runtime: docker
+    plan: free
+    dockerfilePath: services/mouvements-service/Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: TogoPatrim Mouvements
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://togopatrim-mouvements.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: file
+      - key: AUTH_SERVICE_URL
+        value: https://togopatrim-auth.onrender.com
+      - key: PATRIMOINE_SERVICE_URL
+        value: https://togopatrim-patrimoine.onrender.com
+
+  - type: web
+    name: togopatrim-documents
+    runtime: docker
+    plan: free
+    dockerfilePath: services/documents-service/Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: TogoPatrim Documents
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://togopatrim-documents.onrender.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: file
+      - key: AUTH_SERVICE_URL
+        value: https://togopatrim-auth.onrender.com
+      - key: PATRIMOINE_SERVICE_URL
+        value: https://togopatrim-patrimoine.onrender.com
