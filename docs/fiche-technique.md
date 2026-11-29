@@ -29,8 +29,16 @@ TogoPatrim est une plateforme de gestion du patrimoine public togolais, organis�
 | inventaire-service | Campagnes, scans, écarts, validation | campaigns, inventory_items, scans, discrepancies |
 | mouvements-service | Affectations, transferts, réparations, réformes, pertes | movements, assignments, repairs, write_offs |
 | documents-service | Documents liés aux biens | documents, document_types |
-| notifications-service | Alertes maintenance et anomalies | notifications, alert_rules, notification_logs |
-| reporting-service | Tableaux de bord, statistiques, exports | dashboard_views, reports, export_jobs |
+| notifications-service *(prévu)* | Alertes maintenance et anomalies | notifications, alert_rules, notification_logs |
+| reporting-service *(prévu)* | Tableaux de bord, statistiques, exports | dashboard_views, reports, export_jobs |
+
+> **Statut d'implémentation** : 5 services sont développés (`auth`, `patrimoine`,
+> `inventaire`, `mouvements`, `documents`). `notifications-service` et
+> `reporting-service` sont planifiés — leurs bases sont commentées dans
+> `docker-compose.yml` et leurs fonctionnalités (alertes, exports) sont
+> prises en charge par `auth-service`. Le schéma nginx ci-dessus est la
+> cible de production ; en développement chaque service tourne via
+> `php artisan serve` (ports 8001-8005).
 
 ## 3. Stack technique
 
@@ -39,7 +47,7 @@ TogoPatrim est une plateforme de gestion du patrimoine public togolais, organis�
 | Backend | Laravel 12, PHP 8.2+, API REST |
 | Auth | Laravel Sanctum (tokens + SPA stateful) |
 | BDD | PostgreSQL 16 (1 base par service) |
-| Frontend | Blade + Tailwind CSS, PWA |
+| Frontend | Blade + CSS personnalisé (variables), PWA, mode sombre |
 | Cartographie | Leaflet + OpenStreetMap |
 | QR codes | `simple-qrcode` (SimpleSoftwareIO) |
 | Exports | `maatwebsite/excel`, DomPDF (PDF) |

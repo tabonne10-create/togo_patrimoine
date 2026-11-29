@@ -382,7 +382,61 @@
         .btn-mini-danger { color: #991B1B; }
         .outbox-toolbar { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
         .outbox-info { font-size: .78rem; color: var(--gris); }
+
+        /* ---------- Mode sombre ---------- */
+        [data-theme="sombre"] {
+            --fond: #0C1A16;
+            --texte: #E2ECE8;
+            --gris: #93ACA3;
+            --bordure: #26403A;
+            --carte: #122019;
+            color-scheme: dark;
+        }
+        [data-theme="sombre"] .carte { box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+        [data-theme="sombre"] .cloche:hover,
+        [data-theme="sombre"] .btn-logout:hover { background: #1E3A33; }
+        [data-theme="sombre"] .chip { background: #1C352F; border-color: #2E5349; color: #BFE0D5; }
+        [data-theme="sombre"] .chip.perm { background: #33290F; border-color: #5C4B17; color: #F4C542; }
+        [data-theme="sombre"] .chip.off { background: #1B2A27; }
+        [data-theme="sombre"] .alerte.info { background: #0E2438; border-color: #1E4B8C; color: #9CC3F5; }
+        [data-theme="sombre"] .alerte.erreur { background: #331616; border-color: #7F2A2A; color: #F3A9A9; }
+        [data-theme="sombre"] .alerte.attente { background: #33290F; border-color: #6B5A1E; color: #F4C542; }
+        [data-theme="sombre"] .alerte.succes { background: #123527; border-color: #1F6B4E; color: #8FD6B9; }
+        [data-theme="sombre"] table.liste tbody tr:hover { background: #182B26; }
+        [data-theme="sombre"] .badge { background: #1B2A27; border-color: var(--bordure); color: var(--texte); }
+        [data-theme="sombre"] .badge.ok { background: #123527; border-color: #1F6B4E; color: #8FD6B9; }
+        [data-theme="sombre"] .badge.warn { background: #33290F; border-color: #6B5A1E; color: #F4C542; }
+        [data-theme="sombre"] .badge.bad { background: #331616; border-color: #7F2A2A; color: #F3A9A9; }
+        [data-theme="sombre"] .recherche input[type="search"],
+        [data-theme="sombre"] .form input[type="text"], [data-theme="sombre"] .form input[type="email"],
+        [data-theme="sombre"] .form input[type="password"], [data-theme="sombre"] .form input[type="number"],
+        [data-theme="sombre"] .form input[type="date"], [data-theme="sombre"] .form input[type="file"],
+        [data-theme="sombre"] .form input[type="search"], [data-theme="sombre"] .form select,
+        [data-theme="sombre"] .form textarea,
+        [data-theme="sombre"] .pagination a, [data-theme="sombre"] .pagination span,
+        [data-theme="sombre"] .btn.secondaire {
+            background: #0F1D19; color: var(--texte); border-color: var(--bordure);
+        }
+        [data-theme="sombre"] .pagination span.desactive { background: #16241F; }
+        [data-theme="sombre"] .btn.secondaire:hover { background: #1C352F; }
+        [data-theme="sombre"] .btn.danger { background: transparent; color: #F3A9A9; border-color: #7F2A2A; }
+        [data-theme="sombre"] .btn.danger:hover { background: #331616; }
+        [data-theme="sombre"] .form .erreur-champ { color: #F3A9A9; }
+        [data-theme="sombre"] .outbox-item code { background: #1B2A27; }
+        [data-theme="sombre"] .btn-mini { background: #0F1D19; color: var(--vert); }
+        [data-theme="sombre"] .outbox-erreur { color: #F3A9A9; }
+        .btn-theme { display: inline-flex; align-items: center; }
     </style>
+    <script>
+        // Applique le thème avant le premier rendu (évite le flash clair).
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('togopatrim-theme'); } catch (e) {}
+            if (t === 'sombre' || (t !== 'clair' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.dataset.theme = 'sombre';
+            }
+        })();
+    </script>
 </head>
 <body>
 <div id="banniere-offline">Mode hors ligne — les données affichées sont celles de votre dernière connexion.</div>
@@ -428,6 +482,9 @@
         <header class="topbar">
             <div class="fil-ariane">@yield('fil-ariane', 'Espace de gestion')</div>
             <div class="spacer"></div>
+            <button type="button" class="btn-logout btn-theme" id="btn-theme" title="Basculer le thème clair / sombre" aria-label="Basculer le thème">
+                <svg id="icone-theme" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
             <span id="outbox-badge" title="Relevés et écarts en attente de synchronisation"></span>
             @if($u && $u->hasPermission('notifications.view'))
             @php($unreadNotifications = $u->notifications()->whereNull('read_at')->count())
@@ -492,6 +549,16 @@
             }
         });
     });
+
+    // Thème clair / sombre : persisté dans localStorage.
+    var btnTheme = document.getElementById('btn-theme');
+    if (btnTheme) {
+        btnTheme.addEventListener('click', function () {
+            var sombre = document.documentElement.dataset.theme !== 'sombre';
+            document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair';
+            try { localStorage.setItem('togopatrim-theme', sombre ? 'sombre' : 'clair'); } catch (e) {}
+        });
+    }
 
     // Service worker : enregistrement unique, session transmise par message.
     if ('serviceWorker' in navigator) {

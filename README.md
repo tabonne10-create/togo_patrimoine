@@ -29,25 +29,25 @@ TogoPatrim aide les administrations, établissements publics et collectivités t
 
 Microservices Laravel 12 indépendants, chacun avec sa propre base PostgreSQL :
 
-| Service | Rôle |
-|---|---|
-| `auth-service` | Authentification, utilisateurs, rôles et permissions |
-| `patrimoine-service` | Gestion des biens, QR codes, catégories, localisation |
-| `inventaire-service` | Campagnes d'inventaire, scans, écarts, validation |
-| `mouvements-service` | Affectations, transferts, réparations, réformes, pertes |
-| `documents-service` | Documents liés aux biens (factures, actes, assurances) |
-| `notifications-service` | Alertes de maintenance et anomalies |
-| `reporting-service` | Tableaux de bord, statistiques, exports PDF/Excel |
+| Service | Rôle | Statut |
+|---|---|---|
+| `auth-service` | Authentification, utilisateurs, rôles et permissions, portail web | ✅ Implémenté |
+| `patrimoine-service` | Gestion des biens, QR codes, catégories, localisation | ✅ Implémenté |
+| `inventaire-service` | Campagnes d'inventaire, scans, écarts, validation | ✅ Implémenté |
+| `mouvements-service` | Affectations, transferts, réparations, réformes, pertes | ✅ Implémenté |
+| `documents-service` | Documents liés aux biens (factures, actes, assurances) | ✅ Implémenté |
+| `notifications-service` | Alertes de maintenance et anomalies | 🔜 Prévu (base commentée dans `docker-compose.yml`) |
+| `reporting-service` | Tableaux de bord, statistiques, exports PDF/Excel | 🔜 Prévu (les exports sont assurés par `auth-service`) |
 
 ## Stack technique
 
 - **Backend** : Laravel 12, PHP 8.2+, API REST, Laravel Sanctum
 - **Base de données** : PostgreSQL 16 (une base par microservice)
-- **Frontend** : Laravel Blade + Tailwind CSS, PWA, mode sombre
-- **Cartographie** : Leaflet + OpenStreetMap (carte interactive du Togo)
+- **Frontend** : Laravel Blade + CSS personnalisé (variables), PWA (mode hors ligne + file de synchronisation), mode sombre
+- **Cartographie** : Leaflet + OpenStreetMap (carte interactive des localisations sur `/carte`)
 - **QR codes** : `simple-qrcode`
 - **Conteneurisation** : Docker + Docker Compose
-- **Conception** : UML, Figma
+- **Conception** : UML (classes, cas d'utilisation, séquences) ; écrans décrits dans `docs/maquettes-figma/`
 - **Versioning** : Git / GitHub
 
 ## Identité visuelle

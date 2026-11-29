@@ -7,13 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Carte nationale opérationnelle — lecture seule.
- *
- * La silhouette nationale est un contour vérifié (domaine public,
- * voir /credits). Les limites régionales ne sont PAS cartographiées :
- * la sélection des cinq régions se fait par liste, avec les compteurs
- * réels calculés sur les biens localisés. Aucun marqueur n'est placé
- * sur la carte : seules des données agrégées par région sont affichées.
+ * Carte nationale interactive : limites des cinq régions (découpage
+ * vérifié, voir /credits) + marqueurs Leaflet/OpenStreetMap positionnés
+ * sur les localisations géolocalisées du registre. Les marqueurs
+ * reflètent la localisation déclarée des biens — pas de position GPS
+ * relevée sur le terrain.
  */
 class CarteController extends Controller
 {
@@ -43,6 +41,14 @@ class CarteController extends Controller
             'per_page' => 100,
         ]);
 
+        // Localisations géolocalisées (villes, communes, sites) pour les
+        // marqueurs de la carte interactive. Échec toléré : la carte
+        // retombe sur les seules positions portées par les biens.
+        $locationsResult = $gateway->get($request->user(), $request, '/api/locations', [
+            'per_page' => 100,
+        ]);
+        $locations = $locationsResult['ok'] ? ($locationsResult['data']['data'] ?? []) : [];
+
         $assets = $result['ok'] ? ($result['data']['data'] ?? []) : [];
         $totalApi = $result['ok'] ? ($result['data']['total'] ?? count($assets)) : null;
         $partial = $totalApi !== null && $totalApi > count($assets);
@@ -71,6 +77,8 @@ class CarteController extends Controller
             'partial' => $partial,
             'region' => $region,
             'assets' => $filtered,
+            'mapAssets' => $assets,
+            'locations' => $locations,
         ]);
     }
 }

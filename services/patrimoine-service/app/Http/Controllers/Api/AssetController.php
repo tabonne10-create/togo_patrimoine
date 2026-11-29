@@ -26,7 +26,7 @@ class AssetController extends Controller
     {
         $this->authorize('viewAny', Asset::class);
 
-        $assets = Asset::with(['category:id,name', 'location:id,name,region,type'])
+        $assets = Asset::with(['category:id,name', 'location:id,name,region,type,latitude,longitude'])
             ->when($request->search, function ($q, $search) {
                 $q->where(function ($w) use ($search) {
                     $w->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($search).'%'])
