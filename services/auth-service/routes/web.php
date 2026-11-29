@@ -123,6 +123,13 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Espace administrateur (permissions vérifiées dans le contrôleur)
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
     Route::get('/admin/utilisateurs', [AdminController::class, 'users'])->name('admin.users');
+    Route::get('/admin/utilisateurs/creer', [AdminController::class, 'createUser'])->name('admin.users.create');
+    Route::post('/admin/utilisateurs', [AdminController::class, 'storeUser'])
+        ->middleware('throttle:30,1')->name('admin.users.store');
+    Route::post('/admin/utilisateurs/{user}/statut', [AdminController::class, 'toggleStatus'])
+        ->name('admin.users.status');
+    Route::post('/admin/utilisateurs/{user}/role', [AdminController::class, 'updateRole'])
+        ->name('admin.users.role');
     Route::get('/admin/roles', [AdminController::class, 'roles'])->name('admin.roles');
     Route::get('/admin/audit', [AdminController::class, 'audit'])->name('admin.audit');
 });
