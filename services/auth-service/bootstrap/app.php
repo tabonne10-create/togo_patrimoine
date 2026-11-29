@@ -32,4 +32,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn ($request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Jeton CSRF expiré (419) : retour à la connexion au lieu
+        // de la page d'erreur brute — fréquent sur mobile/PWA.
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, $request) {
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => 'Session expirée.'], 419);
+            }
+
+            return redirect('/login')->with('erreur',
+                'Votre session a expiré. Veuillez vous reconnecter.');
+        });
     })->create();
