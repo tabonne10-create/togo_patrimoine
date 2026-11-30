@@ -41,7 +41,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
-    })->name('dashboard');
+    })->middleware('permission:dashboard.view')->name('dashboard');
 
     // Consultation patrimoine + écritures contrôlées (permissions dans les contrôleurs)
     Route::get('/patrimoine', [PatrimoineController::class, 'index'])->name('patrimoine.index');

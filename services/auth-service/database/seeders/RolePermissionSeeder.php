@@ -18,8 +18,6 @@ class RolePermissionSeeder extends Seeder
         Role::ADMIN => '*', // toutes les permissions
 
         Role::COMPTABLE => [
-            'users.view',
-            'roles.view',
             'assets.view',
             'inventory.view', 'inventory.manage', 'inventory.validate',
             'movements.view', 'movements.validate',
@@ -29,7 +27,6 @@ class RolePermissionSeeder extends Seeder
         ],
 
         Role::GESTIONNAIRE => [
-            'users.view',
             'assets.view', 'assets.create', 'assets.update',
             'inventory.view',
             'movements.view', 'movements.create',
@@ -42,6 +39,7 @@ class RolePermissionSeeder extends Seeder
             'assets.view',
             'inventory.view', 'inventory.scan',
             'notifications.view',
+            'dashboard.view',
         ],
 
         Role::REGIONAL => [
